@@ -29,4 +29,4 @@ The tests exhaustively explore human responses, verify that no player win is pos
 
 ## Privacy
 
-There is no backend, account, API key, external library, or network request. Scores are stored only in this browser's `localStorage`; reset them in-game or clear the site's browser data.
+There is no backend, account, API key, external library, or network request. The loss screen uses an original in-repo SVG illustration and a synthesized Web Audio sting; no third-party media is fetched. Scores are stored only in this browser's `localStorage`; reset them in-game or clear the site's browser data.

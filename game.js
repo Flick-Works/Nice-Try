@@ -276,7 +276,7 @@
       house: {
         kicker: "OFFICIAL HOUSE NOTICE",
         title: "YOU LOSE",
-        copy: "The House saw that coming. It did start first, after all.",
+        copy: "The monkey saw that coming. You still clicked those squares.",
         className: "house",
       },
       draw: {
@@ -423,8 +423,9 @@
   }
 
   function playLoseSound() {
-    playTone(280, 0.16, "triangle", 0.035);
-    setTimeout(() => playTone(190, 0.2, "triangle", 0.025), 110);
+    playTone(520, 0.08, "triangle", 0.025);
+    setTimeout(() => playTone(340, 0.12, "triangle", 0.03), 90);
+    setTimeout(() => playTone(150, 0.3, "sine", 0.035), 220);
   }
 
   function playCorrectionSound() {
