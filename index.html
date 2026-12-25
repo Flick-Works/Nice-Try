@@ -28,14 +28,26 @@
         <section class="intro">
           <p class="eyebrow"><span class="eyebrow-line"></span> A VERY FAIR LITTLE GAME</p>
           <h1>Think you can<br /><span>beat the house?</span></h1>
-          <p class="intro-copy">A tiny game of tic-tac-toe. The house goes first.<br class="desktop-break" /> The house never makes a mistake. <em>What could go wrong?</em></p>
+          <p class="intro-copy">A tiny game of tic-tac-toe. Pick your mark and who goes first.<br class="desktop-break" /> The house never makes a mistake. <em>What could go wrong?</em></p>
         </section>
 
         <section class="game-layout" aria-label="Tic-tac-toe game">
           <div class="game-card">
+            <div class="game-setup">
+              <div class="setup-group" role="group" aria-label="Choose your mark">
+                <span class="setup-group-label">YOUR MARK</span>
+                <button class="mark-choice" type="button" data-player-mark="X" aria-pressed="true" aria-label="Play as X"><i class="legend-x" aria-hidden="true">×</i><span>X</span></button>
+                <button class="mark-choice" type="button" data-player-mark="O" aria-pressed="false" aria-label="Play as O"><i class="legend-o" aria-hidden="true">○</i><span>O</span></button>
+              </div>
+              <div class="setup-group" role="group" aria-label="Choose who moves first">
+                <span class="setup-group-label">FIRST MOVE</span>
+                <button class="mark-choice" type="button" data-first-player="human" aria-pressed="false" aria-label="You move first">YOU</button>
+                <button class="mark-choice" type="button" data-first-player="house" aria-pressed="true" aria-label="House moves first">HOUSE</button>
+              </div>
+            </div>
             <div class="game-card-top">
               <div class="opponent">
-                <div class="avatar" aria-hidden="true"><span>O</span><i></i></div>
+                <div class="avatar" aria-hidden="true"><span id="house-mark">O</span><i></i></div>
                 <div><strong>The House</strong><small>PERFECTLY REASONABLE</small></div>
               </div>
               <div class="round-label">ROUND <span id="round-number">01</span></div>
@@ -62,8 +74,8 @@
             </div>
 
             <div class="game-card-bottom">
-              <span><i class="legend-x">×</i> YOU</span>
-              <span><i class="legend-o">○</i> THE HOUSE</span>
+              <span><i class="legend-x" id="human-legend-mark">×</i> YOU</span>
+              <span><i class="legend-o" id="house-legend-mark">○</i> THE HOUSE</span>
               <span class="tiny-note">NO TAKE-BACKS* <sup>*UNDO BUTTON IS RIGHT THERE</sup></span>
             </div>
           </div>
@@ -108,7 +120,7 @@
     <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title">
       <section class="result-card" id="result-card" data-result="house">
         <button class="result-close" id="result-close" type="button" aria-label="Close result">×</button>
-        <div class="result-emblem" aria-hidden="true"><span>O</span><i>✳</i></div>
+        <div class="result-emblem" aria-hidden="true"><span id="result-house-mark">O</span><i>✳</i></div>
         <div class="loss-meme">
           <img src="./assets/cheeky-monkey.svg" alt="A smug cartoon monkey winking at the player" />
           <p>THIS MONKEY ALWAYS LOSES.</p>
@@ -137,12 +149,13 @@
         <button class="dialog-close" id="close-dialog" type="button" aria-label="Close">×</button>
         <p class="eyebrow"><span class="eyebrow-line"></span> THE RULES (MOSTLY)</p>
         <h2>How to play<br /><span>and almost win.</span></h2>
-        <p>Pick any empty square to place your <strong class="text-x">×</strong>. The House already took the center, because it has excellent instincts.</p>
+        <p>Pick an empty square to place your <strong id="help-human-mark" class="text-x">×</strong>. Choose your mark and who takes the first move above. The House claims center whenever it starts.</p>
         <ul>
           <li>Get three in a row to win. You know the drill.</li>
           <li>The House uses perfect play. It will never make a move that lets you win.</li>
+          <li>You can take the opening move if you want. The House is very generous.</li>
           <li>The House saves its most questionable ruling for the final move.</li>
-          <li>If the full board would be a draw, one X may be reviewed into an O.</li>
+          <li>If the full board would be a draw, one of your marks may be reviewed into the House's mark.</li>
           <li>Undo is real. Your dignity is between you and the scoreboard.</li>
         </ul>
         <button class="dialog-ok" id="dialog-ok" type="button">GOT IT, I CAN TAKE IT</button>

@@ -1,6 +1,6 @@
 # Nice Try
 
-A tiny tic-tac-toe ragebait game for the browser. The House moves first and uses minimax with alpha-beta pruning. It plays the whole game normally, then only if the final full board would be a draw, it dramatically “reviews” one X into an O to finish a winning line. The House always wins.
+A tiny tic-tac-toe ragebait game for the browser. Choose to play as X or O and choose who opens. When the House starts, it takes the center; whenever it plays, it uses minimax with alpha-beta pruning. It plays the whole game normally, then only if the final full board would be a draw, it dramatically “reviews” one player mark into the House's mark to finish a winning line. The House always wins.
 When a round ends, a full-screen result card delivers the House's verdict and a needling rematch button.
 
 ## Play

@@ -1,8 +1,11 @@
 (() => {
   "use strict";
 
-  const HUMAN = "X";
-  const HOUSE = "O";
+  const X = "X";
+  const O = "O";
+  let humanMark = X;
+  let houseMark = O;
+  let humanStarts = false;
   const STORAGE_KEY = "nice-try-arcade-stats-v1";
   const HOUSE_MOVE_DELAY_MS = 650;
   const CORRECTION_REVIEW_MS = 600;
@@ -17,6 +20,11 @@
       "Center is a lovely spot. I do hope you have a plan.",
       "I picked the middle. It felt like the polite thing to do.",
       "Your move. I have absolutely no notes.",
+    ],
+    humanStarts: [
+      "You're taking the first move. The House is taking notes.",
+      "An opening move? How unusually generous of me.",
+      "Go ahead. The House enjoys a little head start.",
     ],
     player: [
       "Bold. I admire the confidence.",
@@ -51,6 +59,13 @@
   };
   const elements = {
     cells: [...document.querySelectorAll("[data-cell]")],
+    markButtons: [...document.querySelectorAll("[data-player-mark]")],
+    firstMoveButtons: [...document.querySelectorAll("[data-first-player]")],
+    houseMark: document.querySelector("#house-mark"),
+    humanLegendMark: document.querySelector("#human-legend-mark"),
+    houseLegendMark: document.querySelector("#house-legend-mark"),
+    helpHumanMark: document.querySelector("#help-human-mark"),
+    resultHouseMark: document.querySelector("#result-house-mark"),
     statusBar: document.querySelector("#status-bar"),
     status: document.querySelector("#status-text"),
     playerScore: document.querySelector("#player-score"),
@@ -133,18 +148,18 @@
     state.turnToken += 1;
     state.board = Array(9).fill(null);
     state.undoState = null;
-    state.lastMove = 4;
+    state.lastMove = humanStarts ? null : 4;
     state.lastHumanMove = null;
     state.correctionIndex = null;
     state.correctionMode = null;
-    state.board[4] = HOUSE;
+    if (!humanStarts) state.board[4] = houseMark;
     state.turn = "human";
     state.thinking = false;
     state.gameOver = false;
     state.round = state.stats.rounds + 1;
     render();
-    setStatus("Your move. The house has already gone.", "ready");
-    setQuip(QUIPS.start);
+    setStatus(humanStarts ? "Your move. The House is watching closely." : "Your move. The house has already gone.", "ready");
+    setQuip(humanStarts ? QUIPS.humanStarts : QUIPS.start);
   }
 
   function makeHumanMove(index) {
@@ -155,7 +170,7 @@
       lastMove: state.lastMove,
       lastHumanMove: state.lastHumanMove,
     };
-    state.board[index] = HUMAN;
+    state.board[index] = humanMark;
     state.lastMove = index;
     state.lastHumanMove = index;
     playTone(360, 0.06, "sine", 0.025);
@@ -174,7 +189,7 @@
 
   function takeHouseTurn(token) {
     if (token !== state.turnToken || state.gameOver) return;
-    const move = window.NiceTryGame.chooseMove(state.board);
+    const move = window.NiceTryGame.chooseMove(state.board, houseMark);
     if (move === null) {
       if (!finishIfOver()) {
         console.error("The House had no legal move before the round ended.");
@@ -183,7 +198,7 @@
       return;
     }
 
-    state.board[move] = HOUSE;
+    state.board[move] = houseMark;
     state.lastMove = move;
     playTone(220, 0.09, "triangle", 0.028);
     if (finishIfOver()) return;
@@ -198,7 +213,7 @@
   function animateHouseCorrection(index, token, after) {
     state.timeoutId = setTimeout(() => {
       if (token !== state.turnToken || state.gameOver) return;
-      state.board[index] = HOUSE;
+      state.board[index] = houseMark;
       state.lastMove = index;
       state.correctionMode = "revealed";
       playCorrectionSound();
@@ -215,16 +230,16 @@
 
   function finishIfOver() {
     const winner = window.NiceTryGame.winner(state.board);
-    if (winner === HUMAN) {
+    if (winner === humanMark) {
       finishRound("player");
       return true;
     }
-    if (winner === HOUSE) {
+    if (winner === houseMark) {
       finishRound("house");
       return true;
     }
     if (state.board.every(Boolean)) {
-      const correction = window.NiceTryGame.findWinningHouseSwap(state.board, state.lastHumanMove);
+      const correction = window.NiceTryGame.findWinningHouseSwap(state.board, state.lastHumanMove, houseMark);
       if (correction === null) {
         console.error("The House could not find a winning correction for this full board.");
         finishRound("draw");
@@ -252,7 +267,7 @@
       state.stats.player += 1;
       setStatus("Wait. You actually won. This was not in the terms.", "win");
       setQuip(QUIPS.userWin);
-      markWinningLine(HUMAN);
+      markWinningLine(humanMark);
       playWinSound();
     } else if (result === "draw") {
       state.stats.draws += 1;
@@ -263,7 +278,7 @@
       state.stats.house += 1;
       setStatus("The house wins. Naturally.", "loss");
       setQuip(QUIPS.houseWin);
-      markWinningLine(HOUSE);
+      markWinningLine(houseMark);
       playLoseSound();
     }
     saveStats();
@@ -294,6 +309,7 @@
     };
     const message = messages[result];
     elements.resultCard.dataset.result = message.className;
+    elements.resultCard.dataset.houseMark = houseMark;
     elements.resultKicker.textContent = message.kicker;
     elements.resultTitle.replaceChildren(document.createTextNode(message.title));
     if (result !== "draw") {
@@ -353,16 +369,31 @@
       cell.disabled = state.gameOver || state.thinking || state.turn !== "human" || Boolean(mark);
       cell.classList.toggle("is-last", state.lastMove === index && Boolean(mark));
       cell.classList.toggle("house-correction", state.correctionIndex === index);
-      cell.setAttribute("aria-label", `${CELL_NAMES[index]}, ${mark ? (mark === HUMAN ? "your X" : "house O") : "empty"}`);
+      cell.setAttribute("aria-label", `${CELL_NAMES[index]}, ${mark ? `${mark === humanMark ? "your" : "house"} ${mark}` : "empty"}`);
       if (mark) {
         const token = document.createElement("span");
         const correctionClass = state.correctionIndex === index ? ` correction-${state.correctionMode}` : "";
-        token.className = `cell-mark ${mark === HUMAN ? "x" : "o"}${correctionClass}`;
-        token.textContent = mark === HUMAN ? "×" : "○";
+        token.className = `cell-mark ${mark === X ? "x" : "o"}${correctionClass}`;
+        token.textContent = markGlyph(mark);
         token.setAttribute("aria-hidden", "true");
         cell.append(token);
       }
     });
+    elements.markButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.playerMark === humanMark));
+    });
+    elements.firstMoveButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String((button.dataset.firstPlayer === "human") === humanStarts));
+    });
+    elements.houseMark.textContent = houseMark;
+    elements.humanLegendMark.textContent = markGlyph(humanMark);
+    elements.humanLegendMark.className = `legend-${humanMark.toLowerCase()}`;
+    elements.houseLegendMark.textContent = markGlyph(houseMark);
+    elements.houseLegendMark.className = `legend-${houseMark.toLowerCase()}`;
+    elements.helpHumanMark.textContent = markGlyph(humanMark);
+    elements.helpHumanMark.className = `text-${humanMark.toLowerCase()}`;
+    elements.resultHouseMark.textContent = houseMark;
+    elements.resultCard.dataset.houseMark = houseMark;
     elements.playerScore.textContent = String(state.stats.player);
     elements.drawScore.textContent = String(state.stats.draws);
     elements.houseScore.textContent = String(state.stats.house);
@@ -388,6 +419,25 @@
 
   function setQuip(options) {
     elements.quip.textContent = options[Math.floor(Math.random() * options.length)];
+  }
+
+  function markGlyph(mark) {
+    return mark === X ? "×" : "○";
+  }
+
+  function selectPlayerMark(mark) {
+    if (![X, O].includes(mark) || mark === humanMark) return;
+    humanMark = mark;
+    houseMark = mark === X ? O : X;
+    startRound();
+  }
+
+  function selectFirstPlayer(player) {
+    if (!["human", "house"].includes(player)) return;
+    const startsFirst = player === "human";
+    if (startsFirst === humanStarts) return;
+    humanStarts = startsFirst;
+    startRound();
   }
 
   function showToast(message) {
@@ -435,6 +485,12 @@
 
   elements.cells.forEach((cell) => {
     cell.addEventListener("click", () => makeHumanMove(Number(cell.dataset.cell)));
+  });
+  elements.markButtons.forEach((button) => {
+    button.addEventListener("click", () => selectPlayerMark(button.dataset.playerMark));
+  });
+  elements.firstMoveButtons.forEach((button) => {
+    button.addEventListener("click", () => selectFirstPlayer(button.dataset.firstPlayer));
   });
   elements.newGame.addEventListener("click", startRound);
   elements.undo.addEventListener("click", undoMove);

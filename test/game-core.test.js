@@ -17,6 +17,16 @@ test("the house takes a winning move instead of missing it", () => {
   assert.equal(chooseMove(board), 2);
 });
 
+test("the house can play as X and still choose a legal move", () => {
+  const board = Array(9).fill(null);
+  board[4] = "X";
+
+  const move = chooseMove(board, "X");
+
+  assert.ok(Number.isInteger(move));
+  assert.equal(board[move], null);
+});
+
 test("the final board in the reported draw can be turned into a house win", () => {
   const board = ["O", "X", "X", "X", "O", "O", "O", "O", "X"];
   const correction = findWinningHouseSwap(board);
@@ -28,35 +38,44 @@ test("the final board in the reported draw can be turned into a house win", () =
   assert.equal(winner(board), "O");
 });
 
-test("no possible human play can beat the house after its center opening", () => {
+test("no possible human play can beat the house with either mark and opening turn", () => {
+  for (const houseMark of ["O", "X"]) {
+    for (const houseStarts of [true, false]) {
+      verifyNoHumanWin(houseMark, houseStarts);
+    }
+  }
+});
+
+function verifyNoHumanWin(houseMark, houseStarts) {
+  const humanMark = houseMark === "O" ? "X" : "O";
   const board = Array(9).fill(null);
-  board[4] = "O";
+  if (houseStarts) board[4] = houseMark;
   let checkedHumanMoves = 0;
   let correctedDraws = 0;
 
   function playHouseResponse() {
-    assert.notEqual(winner(board), "X", `Human won on board ${board.join("")}`);
+    assert.notEqual(winner(board), humanMark, `Human won on board ${board.join("")}`);
     if (winner(board)) return;
     if (board.every(Boolean)) {
-      const correction = findWinningHouseSwap(board);
+      const correction = findWinningHouseSwap(board, null, houseMark);
       assert.notEqual(correction, null, `House could not overrule board ${board.join("")}`);
-      board[correction] = "O";
-      assert.equal(winner(board), "O");
-      board[correction] = "X";
+      board[correction] = houseMark;
+      assert.equal(winner(board), houseMark);
+      board[correction] = humanMark;
       correctedDraws += 1;
       return;
     }
 
-    const move = chooseMove(board);
+    const move = chooseMove(board, houseMark);
     assert.notEqual(move, null, `House missed a move on board ${board.join("")}`);
-    board[move] = "O";
-    assert.notEqual(winner(board), "X", `House allowed a win on board ${board.join("")}`);
+    board[move] = houseMark;
+    assert.notEqual(winner(board), humanMark, `House allowed a win on board ${board.join("")}`);
     if (board.every(Boolean)) {
-      const correction = findWinningHouseSwap(board);
+      const correction = findWinningHouseSwap(board, null, houseMark);
       assert.notEqual(correction, null, `House could not overrule board ${board.join("")}`);
-      board[correction] = "O";
-      assert.equal(winner(board), "O");
-      board[correction] = "X";
+      board[correction] = houseMark;
+      assert.equal(winner(board), houseMark);
+      board[correction] = humanMark;
       correctedDraws += 1;
       board[move] = null;
       return;
@@ -69,9 +88,9 @@ test("no possible human play can beat the house after its center opening", () =>
     if (winner(board) || board.every(Boolean)) return;
     for (let index = 0; index < board.length; index += 1) {
       if (board[index] !== null) continue;
-      board[index] = "X";
+      board[index] = humanMark;
       checkedHumanMoves += 1;
-      assert.notEqual(winner(board), "X", `Human found a win on board ${board.join("")}`);
+      assert.notEqual(winner(board), humanMark, `Human found a win on board ${board.join("")}`);
       playHouseResponse();
       board[index] = null;
     }
@@ -80,4 +99,4 @@ test("no possible human play can beat the house after its center opening", () =>
   exploreHumanMoves();
   assert.ok(checkedHumanMoves > 100, "The test should cover a broad set of human move sequences.");
   assert.ok(correctedDraws > 0, "The test should exercise and overrule reachable draws.");
-});
+}
