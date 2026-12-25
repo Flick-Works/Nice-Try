@@ -80,6 +80,7 @@
     reportBug: document.querySelector("#report-bug-button"),
     boardWrap: document.querySelector(".board-wrap"),
     overruledStamp: document.querySelector("#overruled-stamp"),
+    theme: document.querySelector("#theme-button"),
     sound: document.querySelector("#sound-button"),
     help: document.querySelector("#how-button"),
     dialog: document.querySelector("#help-dialog"),
@@ -588,6 +589,40 @@
   elements.resultDialog.addEventListener("click", (event) => {
     if (event.target === elements.resultDialog) elements.resultDialog.close();
   });
+  const THEME_KEY = "nice-try-theme-v1";
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    if (elements.theme) {
+      elements.theme.textContent = isDark ? "☀" : "◐";
+      elements.theme.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      elements.theme.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+      elements.theme.setAttribute("aria-pressed", String(isDark));
+    }
+    try {
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  let initialTheme = "light";
+  try {
+    initialTheme = localStorage.getItem(THEME_KEY) || "light";
+  } catch {
+    initialTheme = "light";
+  }
+  applyTheme(initialTheme);
+
+  if (elements.theme) {
+    elements.theme.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+      playTone(next === "dark" ? 320 : 520, 0.06, "sine", 0.025);
+    });
+  }
+
   elements.sound.addEventListener("click", () => {
     state.soundOn = !state.soundOn;
     render();

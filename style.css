@@ -19,6 +19,42 @@
   --mono: "Cascadia Mono", "Consolas", "Courier New", ui-monospace, monospace;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --desk: #161614;
+  --paper: #22211e;
+  --paper-alt: #2b2925;
+  --grid-line: rgba(255, 224, 102, 0.06);
+  --ink: #f3efe4;
+  --muted: #b5afa2;
+  --quiet: #8d877a;
+  --x-red: #ff6254;
+  --x-soft: #3c2220;
+  --o-blue: #6aa2ff;
+  --o-soft: #1d2a40;
+  --yellow: #ffd84d;
+  --yellow-soft: #352e16;
+  --shadow: 4px 4px 0 #0a0a09;
+  --shadow-sm: 2px 2px 0 #0a0a09;
+}
+
+:root[data-theme="dark"] .new-game-button,
+:root[data-theme="dark"] .result-rematch {
+  color: #161614;
+}
+
+:root[data-theme="dark"] .mark-choice[aria-pressed="true"],
+:root[data-theme="dark"] .intro h1 span,
+:root[data-theme="dark"] .board-stamp,
+:root[data-theme="dark"] .dialog-ok,
+:root[data-theme="dark"] .toast {
+  color: #161614;
+}
+
+:root[data-theme="dark"] .status-bar[data-mood="win"] {
+  background: #1b3022;
+}
+
 * { box-sizing: border-box; }
 
 body {
