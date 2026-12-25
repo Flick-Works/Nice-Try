@@ -70,6 +70,7 @@
                 <button class="cell" type="button" role="gridcell" data-cell="8" aria-label="Bottom right, empty"></button>
               </div>
               <span class="board-stamp" aria-hidden="true">House rules</span>
+              <span class="overruled-stamp" id="overruled-stamp" aria-hidden="true">OVERRULED</span>
             </div>
 
             <div class="game-card-bottom">
@@ -108,7 +109,10 @@
             </div>
 
             <p class="fine-print">The House reserves the right to make <strong>minor board adjustments.</strong></p>
-            <button class="reset-button" id="reset-stats-button" type="button">Reset scoreboard</button>
+            <div class="side-links">
+              <button class="reset-button" id="reset-stats-button" type="button">Reset scoreboard</button>
+              <button class="reset-button" id="report-bug-button" type="button">Report a bug</button>
+            </div>
           </aside>
         </section>
       </main>

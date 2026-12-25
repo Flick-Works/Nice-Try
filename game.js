@@ -77,6 +77,9 @@
     newGame: document.querySelector("#new-game-button"),
     undo: document.querySelector("#undo-button"),
     resetStats: document.querySelector("#reset-stats-button"),
+    reportBug: document.querySelector("#report-bug-button"),
+    boardWrap: document.querySelector(".board-wrap"),
+    overruledStamp: document.querySelector("#overruled-stamp"),
     sound: document.querySelector("#sound-button"),
     help: document.querySelector("#how-button"),
     dialog: document.querySelector("#help-dialog"),
@@ -112,6 +115,8 @@
     lastHumanMove: null,
     correctionIndex: null,
     correctionMode: null,
+    undoPranks: 0,
+    dismissDodges: 0,
   };
   let audioContext;
   let toastTimer;
@@ -124,9 +129,10 @@
         draws: 0,
         house: safeCount(saved.house),
         rounds: safeCount(saved.rounds),
+        streak: safeCount(saved.streak),
       };
     } catch {
-      return { player: 0, draws: 0, house: 0, rounds: 0 };
+      return { player: 0, draws: 0, house: 0, rounds: 0, streak: 0 };
     }
   }
 
@@ -152,6 +158,10 @@
     state.lastHumanMove = null;
     state.correctionIndex = null;
     state.correctionMode = null;
+    state.dismissDodges = 0;
+    elements.resultDismiss.style.transform = "";
+    elements.resultDismiss.textContent = "I need a moment";
+    elements.overruledStamp.classList.remove("is-visible");
     if (!humanStarts) state.board[4] = houseMark;
     state.turn = "human";
     state.thinking = false;
@@ -216,6 +226,10 @@
       state.board[index] = houseMark;
       state.lastMove = index;
       state.correctionMode = "revealed";
+      elements.overruledStamp.classList.remove("is-visible");
+      void elements.overruledStamp.offsetWidth;
+      elements.overruledStamp.classList.add("is-visible");
+      buzz([60, 40, 80]);
       playCorrectionSound();
       render();
       state.timeoutId = setTimeout(() => {
@@ -265,6 +279,7 @@
     state.stats.rounds += 1;
     if (result === "player") {
       state.stats.player += 1;
+      state.stats.streak = 0;
       setStatus("Wait. You actually won. This was not in the terms.", "win");
       setQuip(QUIPS.userWin);
       markWinningLine(humanMark);
@@ -276,6 +291,7 @@
       playTone(490, 0.18, "sine", 0.035);
     } else {
       state.stats.house += 1;
+      state.stats.streak = (state.stats.streak || 0) + 1;
       setStatus("The house wins. Naturally.", "loss");
       setQuip(QUIPS.houseWin);
       markWinningLine(houseMark);
@@ -341,25 +357,63 @@
     });
   }
 
+  function buzz(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch {
+      // Ignore unsupported vibration APIs.
+    }
+  }
+
   function undoMove() {
     if (state.gameOver || state.thinking || state.turn !== "human" || !state.undoState) return;
-    state.board = state.undoState.board;
-    state.lastMove = state.undoState.lastMove;
-    state.lastHumanMove = state.undoState.lastHumanMove;
-    state.undoState = null;
-    setStatus("Taken back. The house noticed, but is being gracious.", "ready");
-    setQuip(["A strategic retreat. Very sensible.", "Second thoughts? I support personal growth."]);
-    render();
+    const taunts = [
+      "Undo is for winners.",
+      "Nice try. No take-backs.",
+      "Undo? In this economy?",
+      "Bold of you to tap that.",
+    ];
+    const message = taunts[state.undoPranks % taunts.length];
+    state.undoPranks += 1;
+    elements.boardWrap.classList.remove("is-shaking");
+    void elements.boardWrap.offsetWidth;
+    elements.boardWrap.classList.add("is-shaking");
+    buzz([35, 25, 35]);
+    playTone(170, 0.16, "sawtooth", 0.03);
+    showToast(message);
+    setStatus(message, "loss");
   }
 
   function resetScoreboard() {
     const accepted = window.confirm("Reset all scores saved in this browser?");
     if (!accepted) return;
-    state.stats = { player: 0, draws: 0, house: 0, rounds: 0 };
+    state.stats = { player: 0, draws: 0, house: 0, rounds: 0, streak: 0 };
     saveStats();
     startRound();
     render();
     showToast("Scoreboard reset. A fresh start. How brave.");
+  }
+
+  function reportBug() {
+    buzz([40, 30, 40]);
+    playTone(190, 0.14, "square", 0.02);
+    showToast("Not a bug. You're just bad.");
+  }
+
+  function handleDismissTap() {
+    if (state.dismissDodges < 2) {
+      const offset = state.dismissDodges === 0 ? -42 : 42;
+      elements.resultDismiss.style.transform = `translateX(${offset}px)`;
+      elements.resultDismiss.textContent = state.dismissDodges === 0 ? "Nope." : "Too slow.";
+      state.dismissDodges += 1;
+      buzz(25);
+      playTone(310, 0.07, "triangle", 0.025);
+      return;
+    }
+    state.dismissDodges = 0;
+    elements.resultDismiss.style.transform = "";
+    elements.resultDismiss.textContent = "I need a moment";
+    elements.resultDialog.close();
   }
 
   function render() {
@@ -406,7 +460,11 @@
   }
 
   function captionForScore() {
+    const streak = state.stats.streak || 0;
     if (state.stats.player > 0) return "The scoreboard has raised several questions.";
+    if (streak >= 10) return `${streak} losses in a row. I'm genuinely worried about you.`;
+    if (streak >= 5) return `${streak}-loss streak. Have you tried Connect 4?`;
+    if (streak >= 3) return `${streak} losses straight. Still here?`;
     if (state.stats.draws > 0) return "The House is reviewing earlier score entries.";
     if (state.stats.house > 0) return "The house is feeling quietly confident.";
     return "A clean slate. For you, mostly.";
@@ -495,11 +553,12 @@
   elements.newGame.addEventListener("click", startRound);
   elements.undo.addEventListener("click", undoMove);
   elements.resetStats.addEventListener("click", resetScoreboard);
+  elements.reportBug.addEventListener("click", reportBug);
   elements.help.addEventListener("click", () => elements.dialog.showModal());
   elements.closeDialog.addEventListener("click", () => elements.dialog.close());
   elements.okDialog.addEventListener("click", () => elements.dialog.close());
   elements.resultClose.addEventListener("click", () => elements.resultDialog.close());
-  elements.resultDismiss.addEventListener("click", () => elements.resultDialog.close());
+  elements.resultDismiss.addEventListener("click", handleDismissTap);
   elements.resultRematch.addEventListener("click", startRound);
   elements.resultDialog.addEventListener("click", (event) => {
     if (event.target === elements.resultDialog) elements.resultDialog.close();

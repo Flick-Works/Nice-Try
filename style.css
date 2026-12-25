@@ -333,6 +333,38 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--o-blue); outlin
   background: var(--paper-alt);
 }
 
+.board-wrap.is-shaking { animation: board-shake 0.35s ease; }
+
+.overruled-stamp {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 3;
+  padding: 8px 16px;
+  border: 4px solid var(--x-red);
+  border-radius: 6px;
+  background: rgba(255, 254, 249, 0.92);
+  color: var(--x-red);
+  font-family: var(--mono);
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-12deg) scale(2.2);
+}
+
+.overruled-stamp.is-visible {
+  animation: stamp-slam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.side-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -760,7 +792,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--o-blue); outlin
 .result-rematch span { font-size: 16px; }
 
 .result-dismiss {
-  min-height: 34px;
+  min-height: 36px;
   border: 2px solid transparent;
   border-radius: 6px;
   background: transparent;
@@ -768,6 +800,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--o-blue); outlin
   cursor: pointer;
   font-size: 12px;
   font-weight: 700;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.12s ease, color 0.12s ease;
+  touch-action: manipulation;
 }
 
 .result-dismiss:hover { border-color: var(--ink); color: var(--ink); }
@@ -802,6 +836,18 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--o-blue); outlin
 @keyframes house-correction-in { 0% { opacity: 0; transform: scale(0.76); } 70% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes win-pop { to { transform: scale(1.08); } }
 @keyframes pulse { to { opacity: 0.35; } }
+@keyframes board-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-1deg); }
+  40% { transform: translateX(7px) rotate(1deg); }
+  60% { transform: translateX(-5px) rotate(-0.5deg); }
+  80% { transform: translateX(4px) rotate(0.5deg); }
+}
+@keyframes stamp-slam {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); }
+  60% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(0.92); }
+  100% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+}
 
 @media (max-width: 780px) {
   .page-shell { width: min(600px, calc(100% - 28px)); }
