@@ -4,6 +4,9 @@
   const HUMAN = "X";
   const HOUSE = "O";
   const STORAGE_KEY = "nice-try-arcade-stats-v1";
+  const HOUSE_MOVE_DELAY_MS = 650;
+  const CORRECTION_REVIEW_MS = 600;
+  const CORRECTION_REVEAL_MS = 420;
   const CELL_NAMES = [
     "Top left", "Top center", "Top right",
     "Middle left", "Center", "Middle right",
@@ -87,10 +90,11 @@
     thinking: false,
     round: 1,
     stats: readStats(),
-    soundOn: false,
+    soundOn: true,
     timeoutId: null,
     turnToken: 0,
     lastMove: null,
+    lastHumanMove: null,
     correctionIndex: null,
     correctionMode: null,
   };
@@ -130,6 +134,7 @@
     state.board = Array(9).fill(null);
     state.undoState = null;
     state.lastMove = 4;
+    state.lastHumanMove = null;
     state.correctionIndex = null;
     state.correctionMode = null;
     state.board[4] = HOUSE;
@@ -148,32 +153,23 @@
     state.undoState = {
       board: state.board.slice(),
       lastMove: state.lastMove,
+      lastHumanMove: state.lastHumanMove,
     };
     state.board[index] = HUMAN;
     state.lastMove = index;
+    state.lastHumanMove = index;
     playTone(360, 0.06, "sine", 0.025);
 
     if (finishIfOver()) return;
     state.turn = "house";
     state.thinking = true;
     const token = state.turnToken;
-    const threatenedMove = window.NiceTryGame.findThreatenedHumanMove(state.board, index);
-    if (threatenedMove !== null) {
-      state.correctionIndex = threatenedMove;
-      state.correctionMode = "pending";
-      setStatus("The House is checking one tiny detail…", "thinking");
-      setQuip(QUIPS.correction);
-      render();
-      animateHouseCorrection(threatenedMove, token, () => takeHouseTurn(token));
-      return;
-    }
-
     setStatus("The house is considering your very interesting move…", "thinking");
     setQuip(QUIPS.player);
     render();
     state.timeoutId = setTimeout(() => {
       takeHouseTurn(token);
-    }, 330);
+    }, HOUSE_MOVE_DELAY_MS);
   }
 
   function takeHouseTurn(token) {
@@ -205,7 +201,7 @@
       state.board[index] = HOUSE;
       state.lastMove = index;
       state.correctionMode = "revealed";
-      playTone(245, 0.12, "triangle", 0.025);
+      playCorrectionSound();
       render();
       state.timeoutId = setTimeout(() => {
         if (token !== state.turnToken || state.gameOver) return;
@@ -213,8 +209,8 @@
         state.correctionMode = null;
         if (finishIfOver()) return;
         after();
-      }, 280);
-    }, 360);
+      }, CORRECTION_REVEAL_MS);
+    }, CORRECTION_REVIEW_MS);
   }
 
   function finishIfOver() {
@@ -228,7 +224,7 @@
       return true;
     }
     if (state.board.every(Boolean)) {
-      const correction = window.NiceTryGame.findWinningHouseSwap(state.board);
+      const correction = window.NiceTryGame.findWinningHouseSwap(state.board, state.lastHumanMove);
       if (correction === null) {
         console.error("The House could not find a winning correction for this full board.");
         finishRound("draw");
@@ -333,6 +329,7 @@
     if (state.gameOver || state.thinking || state.turn !== "human" || !state.undoState) return;
     state.board = state.undoState.board;
     state.lastMove = state.undoState.lastMove;
+    state.lastHumanMove = state.undoState.lastHumanMove;
     state.undoState = null;
     setStatus("Taken back. The house noticed, but is being gracious.", "ready");
     setQuip(["A strategic retreat. Very sensible.", "Second thoughts? I support personal growth."]);
@@ -428,6 +425,11 @@
   function playLoseSound() {
     playTone(280, 0.16, "triangle", 0.035);
     setTimeout(() => playTone(190, 0.2, "triangle", 0.025), 110);
+  }
+
+  function playCorrectionSound() {
+    playTone(740, 0.08, "sine", 0.025);
+    setTimeout(() => playTone(520, 0.16, "triangle", 0.025), 90);
   }
 
   elements.cells.forEach((cell) => {

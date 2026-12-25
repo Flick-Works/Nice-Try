@@ -19,22 +19,20 @@
     return null;
   }
 
-  function findThreatenedHumanMove(board, latestMove) {
-    if (!Array.isArray(board) || board.length !== 9 || board[latestMove] !== HUMAN) return null;
-    return LINES.some((line) => (
-      line.includes(latestMove)
-      && line.filter((index) => board[index] === HUMAN).length === 2
-      && line.some((index) => board[index] === null)
-    )) ? latestMove : null;
+  function isWinningHouseSwap(board, index) {
+    if (board[index] !== HUMAN) return false;
+    const corrected = board.slice();
+    corrected[index] = HOUSE;
+    return winner(corrected) === HOUSE;
   }
 
-  function findWinningHouseSwap(board) {
+  function findWinningHouseSwap(board, preferredIndex) {
     if (!Array.isArray(board) || board.length !== 9 || winner(board)) return null;
+    if (Number.isInteger(preferredIndex) && isWinningHouseSwap(board, preferredIndex)) {
+      return preferredIndex;
+    }
     for (let index = 0; index < board.length; index += 1) {
-      if (board[index] !== HUMAN) continue;
-      const corrected = board.slice();
-      corrected[index] = HOUSE;
-      if (winner(corrected) === HOUSE) return index;
+      if (index !== preferredIndex && isWinningHouseSwap(board, index)) return index;
     }
     return null;
   }
@@ -91,7 +89,7 @@
     return bestMove;
   }
 
-  const api = Object.freeze({ chooseMove, findThreatenedHumanMove, findWinningHouseSwap, winner });
+  const api = Object.freeze({ chooseMove, findWinningHouseSwap, winner });
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
   } else {

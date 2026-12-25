@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { chooseMove, findThreatenedHumanMove, findWinningHouseSwap, winner } = require("../game-core.js");
+const { chooseMove, findWinningHouseSwap, winner } = require("../game-core.js");
 
 test("the house has a legal opening move and does not mutate the board", () => {
   const board = Array(9).fill(null);
@@ -17,12 +17,15 @@ test("the house takes a winning move instead of missing it", () => {
   assert.equal(chooseMove(board), 2);
 });
 
-test("the house spots a newly created two-in-a-row threat", () => {
-  const board = ["X", "X", null, null, "O", null, null, null, null];
+test("the final board in the reported draw can be turned into a house win", () => {
+  const board = ["O", "X", "X", "X", "O", "O", "O", "O", "X"];
+  const correction = findWinningHouseSwap(board);
 
-  assert.equal(findThreatenedHumanMove(board, 1), 1);
-  assert.equal(findThreatenedHumanMove(board, 0), 0);
-  assert.equal(findThreatenedHumanMove(board, 5), null);
+  assert.equal(correction, 1);
+  assert.equal(findWinningHouseSwap(board, 3), 3);
+  assert.equal(findWinningHouseSwap(board, 8), 8);
+  board[correction] = "O";
+  assert.equal(winner(board), "O");
 });
 
 test("no possible human play can beat the house after its center opening", () => {
