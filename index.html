@@ -3,125 +3,121 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090d18" />
-    <meta
-      name="description"
-      content="A time-loop puzzle game. Use your echoes to hold switches and escape the vault."
-    />
-    <title>Echo Shift — A time-loop puzzle</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23090d18'/%3E%3Cpath d='M13 18h25v8H21v6h13v8H21v6h17v8H13z' fill='%236ee7dc'/%3E%3Cpath d='M43 18h8v36h-8z' fill='%23a78bfa' opacity='.8'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#11100f" />
+    <meta name="description" content="A tiny tic-tac-toe prank. The house plays perfectly. Good luck." />
+    <title>Nice Try — Unbeatable Tic-Tac-Toe</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2311100f'/%3E%3Cpath d='M18 18l28 28M46 18L18 46' stroke='%23ff8e69' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='8' fill='none' stroke='%23a6e3a1' stroke-width='5'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./style.css" />
+    <script src="./game-core.js" defer></script>
     <script src="./game.js" defer></script>
   </head>
   <body>
-    <div class="app-shell">
+    <div class="page-shell">
       <header class="topbar">
-        <a class="brand" href="./" aria-label="Echo Shift home">
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="brand-copy"><strong>ECHO SHIFT</strong><small>TIME-LOOP PUZZLES</small></span>
+        <a class="brand" href="./" aria-label="Nice Try home">
+          <span class="brand-icon" aria-hidden="true"><i></i><b></b></span>
+          <span class="brand-name">NICE TRY<span>ARCADE NO. 001</span></span>
         </a>
-        <div class="topbar-actions">
-          <button class="quiet-button" id="levels-button" type="button" aria-label="Choose level">
-            <span class="button-icon">▦</span><span class="button-label">LEVELS</span>
-          </button>
-          <button class="icon-button" id="sound-button" type="button" aria-label="Toggle sound" title="Toggle sound">
-            <span id="sound-icon" aria-hidden="true">♫</span>
-          </button>
-          <button class="icon-button help-button" id="help-button" type="button" aria-label="How to play" title="How to play">?</button>
+        <div class="top-actions">
+          <button class="text-button" id="how-button" type="button">HOW TO PLAY <span aria-hidden="true">↗</span></button>
+          <button class="sound-button" id="sound-button" type="button" aria-label="Turn sound on" title="Turn sound on">♫</button>
         </div>
       </header>
 
-      <main class="main-layout">
-        <section class="play-column" aria-label="Game board">
-          <div class="stage-heading">
-            <div>
-              <p class="eyebrow"><span class="live-dot"></span> TEMPORAL VAULT <span class="eyebrow-divider">/</span> <span id="level-index">01</span></p>
-              <h1 id="level-title">The First Echo</h1>
-              <p class="stage-subtitle" id="level-subtitle">A little help from your past.</p>
-            </div>
-            <div class="run-chip"><span class="run-chip-dot"></span><span id="run-state">LIVE LOOP</span></div>
-          </div>
-
-          <div class="board-frame">
-            <div class="board-topline">
-              <span><span class="tiny-square"></span> CHAMBER <span id="chamber-number">01</span></span>
-              <span id="move-count">00 STEPS</span>
-            </div>
-            <div id="game-board" class="game-board" role="grid" aria-label="Puzzle board"></div>
-            <div class="board-caption">
-              <span><b class="caption-player"></b> YOU</span>
-              <span><b class="caption-echo"></b> ECHO</span>
-              <span><b class="caption-switch"></b> SWITCH</span>
-              <span><b class="caption-exit"></b> EXIT</span>
-            </div>
-          </div>
-
-          <div class="mobile-controls" aria-label="Movement controls">
-            <button type="button" data-move="up" aria-label="Move up">↑</button>
-            <div class="horizontal-controls">
-              <button type="button" data-move="left" aria-label="Move left">←</button>
-              <button type="button" data-move="wait" aria-label="Wait one turn">·</button>
-              <button type="button" data-move="right" aria-label="Move right">→</button>
-            </div>
-            <button type="button" data-move="down" aria-label="Move down">↓</button>
-          </div>
-
-          <div class="keyboard-hint">
-            <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
-            <span class="hint-copy">or arrow keys to move</span>
-            <span class="hint-spacer"></span>
-            <span class="keycap keycap-wide">SPACE</span><span class="hint-copy">wait</span>
-            <span class="keycap">R</span><span class="hint-copy">rewind</span>
-          </div>
+      <main>
+        <section class="intro">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A VERY FAIR LITTLE GAME</p>
+          <h1>Think you can<br /><span>beat the house?</span></h1>
+          <p class="intro-copy">A tiny game of tic-tac-toe. The house goes first.<br class="desktop-break" /> The house never makes a mistake. <em>What could go wrong?</em></p>
         </section>
 
-        <aside class="control-column" aria-label="Level controls">
-          <section class="mission-card panel">
-            <div class="panel-top"><span class="eyebrow">YOUR OBJECTIVE</span><span class="mission-icon">✳</span></div>
-            <p class="mission-text" id="mission-text">Reach the exit. A switch remembers where your echo ends.</p>
-            <div class="mission-rule"><span class="rule-line"></span><span>THE LOOP RULE</span></div>
-            <p class="rule-copy">Rewind to turn your last path into an echo. It repeats your moves and holds its final tile.</p>
-          </section>
-
-          <section class="echo-panel panel">
-            <div class="panel-top">
-              <span class="eyebrow">ECHOES IN THIS LOOP</span>
-              <span class="echo-count"><span id="echo-count">00</span><span class="echo-count-separator">/</span>03</span>
+        <section class="game-layout" aria-label="Tic-tac-toe game">
+          <div class="game-card">
+            <div class="game-card-top">
+              <div class="opponent">
+                <div class="avatar" aria-hidden="true"><span>O</span><i></i></div>
+                <div><strong>The House</strong><small>PERFECTLY REASONABLE</small></div>
+              </div>
+              <div class="round-label">ROUND <span id="round-number">01</span></div>
             </div>
-            <div class="echo-slots" id="echo-slots" aria-label="Echo paths"></div>
-            <p class="panel-footnote" id="echo-note">Your first echo is waiting to be made.</p>
-          </section>
 
-          <section class="actions-panel panel">
-            <button class="primary-button" id="rewind-button" type="button">
-              <span class="rewind-symbol" aria-hidden="true">↶</span>
-              <span><strong>REWIND LOOP</strong><small>R KEY <span>·</span> CREATE AN ECHO</small></span>
-              <span class="button-arrow">↗</span>
-            </button>
-            <div class="secondary-actions">
-              <button class="secondary-button" id="undo-button" type="button"><span aria-hidden="true">↶</span> UNDO</button>
-              <button class="secondary-button" id="restart-button" type="button"><span aria-hidden="true">⟳</span> RESTART</button>
+            <div class="status-bar" id="status-bar" aria-live="polite">
+              <span class="status-indicator" id="status-indicator"></span>
+              <span id="status-text">Your move. The house has already gone.</span>
             </div>
-          </section>
 
-          <section class="tip-card">
-            <span class="tip-mark" aria-hidden="true">✦</span>
-            <p><strong>Think in loops.</strong> Echoes freeze on their last tile. Leave one on a switch, then use a new loop to move on.</p>
-          </section>
+            <div class="board-wrap">
+              <div class="board" id="board" role="grid" aria-label="Tic-tac-toe board">
+                <button class="cell" type="button" role="gridcell" data-cell="0" aria-label="Top left, empty"></button>
+                <button class="cell" type="button" role="gridcell" data-cell="1" aria-label="Top center, empty"></button>
+                <button class="cell" type="button" role="gridcell" data-cell="2" aria-label="Top right, empty"></button>
+                <button class="cell" type="button" role="gridcell" data-cell="3" aria-label="Middle left, empty"></button>
+                <button class="cell" type="button" role="gridcell" data-cell="4" aria-label="Center, house's O"></button>
+                <button class="cell" type="button" role="gridcell" data-cell="5" aria-label="Middle right, empty"></button>
+                <button class="cell" type="button" role="gridcell" data-cell="6" aria-label="Bottom left, empty"></button>
+                <button class="cell" type="button" role="gridcell" data-cell="7" aria-label="Bottom center, empty"></button>
+                <button class="cell" type="button" role="gridcell" data-cell="8" aria-label="Bottom right, empty"></button>
+              </div>
+              <span class="board-stamp" aria-hidden="true">HOUSE<br />RULES</span>
+            </div>
 
-          <div class="privacy-note"><span class="privacy-lock" aria-hidden="true">▣</span> NO ACCOUNT <span>·</span> PROGRESS SAVED ON THIS DEVICE</div>
-        </aside>
+            <div class="game-card-bottom">
+              <span><i class="legend-x">×</i> YOU</span>
+              <span><i class="legend-o">○</i> THE HOUSE</span>
+              <span class="tiny-note">NO TAKE-BACKS* <sup>*UNDO BUTTON IS RIGHT THERE</sup></span>
+            </div>
+          </div>
+
+          <aside class="side-panel">
+            <section class="score-card">
+              <div class="section-label"><span>THE SCOREBOARD</span><span class="score-spark">✳</span></div>
+              <div class="scores">
+                <div class="score-item"><span class="score-number" id="player-score">0</span><span class="score-name">YOU</span></div>
+                <div class="score-divider"><span>:</span></div>
+                <div class="score-item score-draw"><span class="score-number" id="draw-score">0</span><span class="score-name">DRAWS</span></div>
+                <div class="score-divider"><span>:</span></div>
+                <div class="score-item score-house"><span class="score-number" id="house-score">0</span><span class="score-name">HOUSE</span></div>
+              </div>
+              <p class="score-caption" id="score-caption">The house is feeling quietly confident.</p>
+            </section>
+
+            <section class="quip-card">
+              <div class="quip-top"><span class="quip-icon">“</span><span class="section-label">A NOTE FROM THE HOUSE</span></div>
+              <p id="quip-text">Center is a lovely spot. I do hope you have a plan.</p>
+              <span class="quip-signature">— THE HOUSE <i>✳</i></span>
+            </section>
+
+            <div class="action-buttons">
+              <button class="new-game-button" id="new-game-button" type="button">
+                <span>NEW ROUND</span><span class="new-game-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="undo-button" id="undo-button" type="button" disabled>
+                <span aria-hidden="true">↶</span> UNDO LAST MOVE
+              </button>
+            </div>
+
+            <p class="fine-print"><span class="fine-print-star">✳</span> Your wins are not technically impossible. They are just, you know, <strong>unavailable.</strong></p>
+            <button class="reset-button" id="reset-stats-button" type="button">RESET SCOREBOARD</button>
+          </aside>
+        </section>
       </main>
-      <footer class="footer"><span>ECHO SHIFT <span class="footer-dot">·</span> A SMALL GAME ABOUT SECOND CHANCES</span><span>MADE FOR THE BROWSER <span class="footer-dot">✳</span></span></footer>
+
+      <footer class="footer"><span>NICE TRY ARCADE <i>✳</i> BUILT FOR THE FUN OF IT</span><span>NO ACCOUNT · NO BACKEND · NO CHANCE</span></footer>
     </div>
 
-    <dialog class="game-dialog" id="game-dialog">
-      <div class="dialog-card">
-        <button class="dialog-close" id="dialog-close" type="button" aria-label="Close dialog">×</button>
-        <p class="eyebrow dialog-eyebrow" id="dialog-eyebrow">FIELD NOTES</p>
-        <h2 id="dialog-title">How to play</h2>
-        <div class="dialog-content" id="dialog-content"></div>
-        <div class="dialog-actions" id="dialog-actions"></div>
+    <dialog class="help-dialog" id="help-dialog">
+      <div class="dialog-inner">
+        <button class="dialog-close" id="close-dialog" type="button" aria-label="Close">×</button>
+        <p class="eyebrow"><span class="eyebrow-line"></span> THE RULES (MOSTLY)</p>
+        <h2>How to play<br /><span>and almost win.</span></h2>
+        <p>Pick any empty square to place your <strong class="text-x">×</strong>. The House already took the center, because it has excellent instincts.</p>
+        <ul>
+          <li>Get three in a row to win. You know the drill.</li>
+          <li>The House uses perfect play. It will never make a move that lets you win.</li>
+          <li>A draw is possible. The House calls that “letting you have one.”</li>
+          <li>Undo is real. Your dignity is between you and the scoreboard.</li>
+        </ul>
+        <button class="dialog-ok" id="dialog-ok" type="button">GOT IT, I CAN TAKE IT</button>
       </div>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

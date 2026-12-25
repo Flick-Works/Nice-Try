@@ -1,479 +1,295 @@
 (() => {
   "use strict";
 
-  const LEVELS = [
-    {
-      title: "The First Echo",
-      subtitle: "A little help from your past.",
-      mission: "Reach the exit. Leave your echo on the switch to open the sealed door.",
-      hint: "Walk onto the violet switch, rewind, then let your echo wait there while you take the lower passage.",
-      gates: { D: "A" },
-      map: [
-        "#########",
-        "#@..A...#",
-        "#...#..X#",
-        "#...#...#",
-        "#.D.....#",
-        "#.......#",
-        "#########",
-      ],
-    },
-    {
-      title: "The Relay",
-      subtitle: "One echo opens the way for the next.",
-      mission: "Hold both switches at once. The two doors answer to different echoes.",
-      hint: "Make an echo finish on A. In the next loop, pass through D and make a second echo finish on B.",
-      gates: { D: "A", E: "B" },
-      map: [
-        "###########",
-        "#@..A....X#",
-        "#.###.###.#",
-        "#...#.....#",
-        "###D###E###",
-        "#.........#",
-        "#.###.###.#",
-        "#...B.....#",
-        "###########",
-      ],
-    },
-    {
-      title: "The Long Way Back",
-      subtitle: "Two loops. One narrow window.",
-      mission: "Open the lower gate with A, then leave a second echo on B to reach the exit.",
-      hint: "The first echo must hold A while you travel down and around to B. Your next loop can use both echoes.",
-      gates: { D: "A", E: "B" },
-      map: [
-        "#############",
-        "#@..A......X#",
-        "#.###.#####.#",
-        "#...#.......#",
-        "###D#####E###",
-        "#...........#",
-        "#.###.###.#.#",
-        "#...B.....#.#",
-        "#############",
-      ],
-    },
+  const HUMAN = "X";
+  const HOUSE = "O";
+  const STORAGE_KEY = "nice-try-arcade-stats-v1";
+  const CELL_NAMES = [
+    "Top left", "Top center", "Top right",
+    "Middle left", "Center", "Middle right",
+    "Bottom left", "Bottom center", "Bottom right",
   ];
-
-  const SAVE_KEY = "echo-shift-progress-v1";
-  const MAX_ECHOES = 3;
-  const DIRECTIONS = {
-    up: [0, -1],
-    down: [0, 1],
-    left: [-1, 0],
-    right: [1, 0],
-    wait: [0, 0],
+  const QUIPS = {
+    start: [
+      "Center is a lovely spot. I do hope you have a plan.",
+      "I picked the middle. It felt like the polite thing to do.",
+      "Your move. I have absolutely no notes.",
+    ],
+    player: [
+      "Bold. I admire the confidence.",
+      "An interesting choice. I have seen it before.",
+      "You are making this look almost close.",
+      "The suspense is mostly for your benefit.",
+    ],
+    house: [
+      "I had that square in mind already.",
+      "Just keeping things interesting.",
+      "The board and I had a quick chat.",
+      "A very normal move. Nothing to see here.",
+    ],
+    draw: [
+      "A draw? We'll call that a generous ruling.",
+      "You have earned a respectful stalemate. Barely.",
+      "Well played. I will tell the board you almost had me.",
+    ],
+    houseWin: [
+      "As predicted by absolutely everyone.",
+      "The house wins. The house would like to thank the house.",
+      "A flawless performance. I am told this is becoming a pattern.",
+    ],
+    userWin: [
+      "Wait. You actually did it. I owe you a rematch.",
+    ],
   };
-  const $ = (selector) => document.querySelector(selector);
-
   const elements = {
-    board: $("#game-board"),
-    levelIndex: $("#level-index"),
-    levelTitle: $("#level-title"),
-    levelSubtitle: $("#level-subtitle"),
-    chamberNumber: $("#chamber-number"),
-    moveCount: $("#move-count"),
-    runState: $("#run-state"),
-    mission: $("#mission-text"),
-    echoCount: $("#echo-count"),
-    echoSlots: $("#echo-slots"),
-    echoNote: $("#echo-note"),
-    rewind: $("#rewind-button"),
-    undo: $("#undo-button"),
-    restart: $("#restart-button"),
-    dialog: $("#game-dialog"),
-    dialogEyebrow: $("#dialog-eyebrow"),
-    dialogTitle: $("#dialog-title"),
-    dialogContent: $("#dialog-content"),
-    dialogActions: $("#dialog-actions"),
-    toast: $("#toast"),
-    soundIcon: $("#sound-icon"),
+    cells: [...document.querySelectorAll("[data-cell]")],
+    statusBar: document.querySelector("#status-bar"),
+    status: document.querySelector("#status-text"),
+    playerScore: document.querySelector("#player-score"),
+    drawScore: document.querySelector("#draw-score"),
+    houseScore: document.querySelector("#house-score"),
+    scoreCaption: document.querySelector("#score-caption"),
+    round: document.querySelector("#round-number"),
+    quip: document.querySelector("#quip-text"),
+    newGame: document.querySelector("#new-game-button"),
+    undo: document.querySelector("#undo-button"),
+    resetStats: document.querySelector("#reset-stats-button"),
+    sound: document.querySelector("#sound-button"),
+    help: document.querySelector("#how-button"),
+    dialog: document.querySelector("#help-dialog"),
+    closeDialog: document.querySelector("#close-dialog"),
+    okDialog: document.querySelector("#dialog-ok"),
+    toast: document.querySelector("#toast"),
   };
 
-  const stored = readSave();
   const state = {
-    levelIndex: 0,
-    start: null,
-    player: null,
-    echoes: [],
-    draft: [],
-    undoStack: [],
-    won: false,
-    unlocked: stored.unlocked,
-    best: stored.best,
-    sound: stored.sound,
+    board: Array(9).fill(null),
+    undoState: null,
+    turn: "human",
+    gameOver: false,
+    thinking: false,
+    round: 1,
+    stats: readStats(),
+    soundOn: false,
+    timeoutId: null,
+    turnToken: 0,
+    lastMove: null,
   };
-  let toastTimer;
   let audioContext;
+  let toastTimer;
 
-  function readSave() {
+  function readStats() {
     try {
-      const value = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       return {
-        unlocked: Math.max(0, Math.min(LEVELS.length - 1, Number(value.unlocked) || 0)),
-        best: value.best && typeof value.best === "object" ? value.best : {},
-        sound: value.sound === true,
+        player: safeCount(saved.player),
+        draws: safeCount(saved.draws),
+        house: safeCount(saved.house),
+        rounds: safeCount(saved.rounds),
       };
     } catch {
-      return { unlocked: 0, best: {}, sound: false };
+      return { player: 0, draws: 0, house: 0, rounds: 0 };
     }
   }
 
-  function save() {
+  function safeCount(value) {
+    return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+  }
+
+  function saveStats() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
-        unlocked: state.unlocked,
-        best: state.best,
-        sound: state.sound,
-      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats));
     } catch {
-      showToast("Progress could not be saved in this browser.");
+      showToast("This browser couldn't save the scoreboard.");
     }
   }
 
-  function currentLevel() {
-    return LEVELS[state.levelIndex];
-  }
-
-  function findTile(tile) {
-    const map = currentLevel().map;
-    for (let y = 0; y < map.length; y += 1) {
-      const x = map[y].indexOf(tile);
-      if (x !== -1) return { x, y };
-    }
-    return null;
-  }
-
-  function samePosition(a, b) {
-    return a.x === b.x && a.y === b.y;
-  }
-
-  function positionKey(position) {
-    return `${position.x},${position.y}`;
-  }
-
-  function tileAt(position) {
-    return currentLevel().map[position.y]?.[position.x] ?? "#";
-  }
-
-  function echoPosition(echo) {
-    return echo.path[Math.min(echo.index, echo.path.length - 1)];
-  }
-
-  function entitiesOnPlate(plate) {
-    if (tileAt(state.player) === plate) return true;
-    return state.echoes.some((echo) => tileAt(echoPosition(echo)) === plate);
-  }
-
-  function isGateOpen(gate) {
-    const controller = currentLevel().gates[gate];
-    return Boolean(controller && entitiesOnPlate(controller));
-  }
-
-  function canEnter(position) {
-    const tile = tileAt(position);
-    if (tile === "#" || tile === undefined) return false;
-    return !(Object.hasOwn(currentLevel().gates, tile) && !isGateOpen(tile));
-  }
-
-  function setLevel(index) {
-    if (index < 0 || index > state.unlocked || index >= LEVELS.length) return;
-    state.levelIndex = index;
-    const start = findTile("@");
-    state.start = { ...start };
-    state.player = { ...start };
-    state.echoes = [];
-    state.draft = [{ ...start }];
-    state.undoStack = [];
-    state.won = false;
+  function startRound() {
+    clearTimeout(state.timeoutId);
+    state.turnToken += 1;
+    state.board = Array(9).fill(null);
+    state.undoState = null;
+    state.lastMove = 4;
+    state.board[4] = HOUSE;
+    state.turn = "human";
+    state.thinking = false;
+    state.gameOver = false;
+    state.round = state.stats.rounds + 1;
     render();
+    setStatus("Your move. The house has already gone.", "ready");
+    setQuip(QUIPS.start);
   }
 
-  function snapshot() {
-    return {
-      player: { ...state.player },
-      echoes: state.echoes.map((echo) => ({ path: echo.path, index: echo.index })),
-      draft: state.draft.map((position) => ({ ...position })),
-      won: state.won,
+  function makeHumanMove(index) {
+    if (state.gameOver || state.thinking || state.turn !== "human" || state.board[index]) return;
+
+    state.undoState = {
+      board: state.board.slice(),
+      lastMove: state.lastMove,
     };
+    state.board[index] = HUMAN;
+    state.lastMove = index;
+    playTone(360, 0.06, "sine", 0.025);
+
+    if (finishIfOver()) return;
+    state.turn = "house";
+    state.thinking = true;
+    setStatus("The house is considering your very interesting move…", "thinking");
+    setQuip(QUIPS.player);
+    render();
+
+    const token = state.turnToken;
+    state.timeoutId = setTimeout(() => {
+      if (token !== state.turnToken || state.gameOver) return;
+      const move = window.NiceTryGame.chooseMove(state.board);
+      if (move === null) {
+        finishRound("draw");
+        return;
+      }
+      state.board[move] = HOUSE;
+      state.lastMove = move;
+      state.turn = "human";
+      state.thinking = false;
+      playTone(220, 0.09, "triangle", 0.028);
+      if (!finishIfOver()) {
+        setStatus("Your turn. The board remains extremely confident.", "ready");
+        setQuip(QUIPS.house);
+      }
+      render();
+    }, 330);
   }
 
-  function takeTurn(direction) {
-    if (state.won) return;
-    const [dx, dy] = DIRECTIONS[direction] || DIRECTIONS.wait;
-    const target = { x: state.player.x + dx, y: state.player.y + dy };
-    const canMove = direction === "wait" || canEnter(target);
-    if (!canMove && direction !== "wait") {
-      playTone(135, 0.045, "sine", 0.018);
-      return;
+  function finishIfOver() {
+    const winner = window.NiceTryGame.winner(state.board);
+    if (winner === HUMAN) {
+      finishRound("player");
+      return true;
     }
+    if (winner === HOUSE) {
+      finishRound("house");
+      return true;
+    }
+    if (state.board.every(Boolean)) {
+      finishRound("draw");
+      return true;
+    }
+    return false;
+  }
 
-    state.undoStack.push(snapshot());
-    if (state.undoStack.length > 100) state.undoStack.shift();
-    if (canMove) state.player = target;
-    state.draft.push({ ...state.player });
-    state.echoes.forEach((echo) => {
-      echo.index = Math.min(echo.index + 1, echo.path.length - 1);
+  function finishRound(result) {
+    state.gameOver = true;
+    state.thinking = false;
+    state.turn = "over";
+    state.stats.rounds += 1;
+    if (result === "player") {
+      state.stats.player += 1;
+      setStatus("Wait. You actually won. This was not in the terms.", "win");
+      setQuip(QUIPS.userWin);
+      markWinningLine(HUMAN);
+      playWinSound();
+    } else if (result === "draw") {
+      state.stats.draws += 1;
+      setStatus("A draw! The house is calling it a generous ruling.", "draw");
+      setQuip(QUIPS.draw);
+      playTone(490, 0.18, "sine", 0.035);
+    } else {
+      state.stats.house += 1;
+      setStatus("The house wins. Naturally.", "loss");
+      setQuip(QUIPS.houseWin);
+      markWinningLine(HOUSE);
+      playLoseSound();
+    }
+    saveStats();
+    render();
+  }
+
+  function winningLine(mark) {
+    const lines = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6],
+    ];
+    return lines.find((line) => line.every((index) => state.board[index] === mark)) || [];
+  }
+
+  function markWinningLine(mark) {
+    winningLine(mark).forEach((index) => {
+      const token = elements.cells[index].querySelector(".cell-mark");
+      if (token) token.classList.add("is-winning");
     });
+  }
 
-    if (tileAt(state.player) === "X") {
-      finishLevel();
-      return;
-    }
-    playTone(direction === "wait" ? 280 : 390, 0.045, "sine", 0.018);
+  function undoMove() {
+    if (state.gameOver || state.thinking || state.turn !== "human" || !state.undoState) return;
+    state.board = state.undoState.board;
+    state.lastMove = state.undoState.lastMove;
+    state.undoState = null;
+    setStatus("Taken back. The house noticed, but is being gracious.", "ready");
+    setQuip(["A strategic retreat. Very sensible.", "Second thoughts? I support personal growth."]);
     render();
   }
 
-  function rewind() {
-    if (state.won) return;
-    if (state.draft.length < 3) {
-      showToast("Take a few steps before making an echo.");
-      return;
-    }
-    if (state.echoes.length >= MAX_ECHOES) {
-      showToast("Three echoes are already in this chamber. Restart to clear them.");
-      return;
-    }
-
-    const path = state.draft.map((position) => ({ ...position }));
-    state.echoes.push({ path, index: 0 });
-    state.echoes.forEach((echo) => { echo.index = 0; });
-    state.player = { ...state.start };
-    state.draft = [{ ...state.start }];
-    state.undoStack = [];
-    playTone(520, 0.12, "triangle", 0.04);
-    showToast(`Loop rewound · Echo ${String(state.echoes.length).padStart(2, "0")} created`);
+  function resetScoreboard() {
+    const accepted = window.confirm("Reset all scores saved in this browser?");
+    if (!accepted) return;
+    state.stats = { player: 0, draws: 0, house: 0, rounds: 0 };
+    saveStats();
+    startRound();
     render();
-  }
-
-  function undo() {
-    if (!state.undoStack.length || state.won) return;
-    const previous = state.undoStack.pop();
-    state.player = previous.player;
-    state.echoes = previous.echoes.map((echo) => ({ path: echo.path, index: echo.index }));
-    state.draft = previous.draft;
-    state.won = previous.won;
-    render();
-  }
-
-  function restart() {
-    const start = { ...state.start };
-    state.player = start;
-    state.echoes = [];
-    state.draft = [start];
-    state.undoStack = [];
-    state.won = false;
-    render();
-    showToast("Chamber reset · echoes cleared");
-  }
-
-  function finishLevel() {
-    state.won = true;
-    const steps = state.draft.length - 1;
-    const previousBest = Number(state.best[state.levelIndex]);
-    if (!previousBest || steps < previousBest) state.best[state.levelIndex] = steps;
-    state.unlocked = Math.max(state.unlocked, Math.min(LEVELS.length - 1, state.levelIndex + 1));
-    save();
-    render();
-    playWinSound();
-    const finalLevel = state.levelIndex === LEVELS.length - 1;
-    openDialog({
-      eyebrow: "CHAMBER CLEARED",
-      title: finalLevel ? "You found your way out." : "A path through time.",
-      content: `<p>You escaped <strong>${escapeHtml(currentLevel().title)}</strong> in <strong>${steps} steps</strong> with ${state.echoes.length} ${state.echoes.length === 1 ? "echo" : "echoes"}.</p><p>${finalLevel ? "The vault is quiet again. Your best run is saved on this device." : "The next chamber is ready when you are."}</p>`,
-      actions: finalLevel
-        ? [{ label: "PLAY AGAIN", action: () => setLevel(0), primary: true }]
-        : [
-            { label: "REPLAY", action: () => restart() },
-            { label: "NEXT CHAMBER", action: () => setLevel(state.levelIndex + 1), primary: true },
-          ],
-    });
+    showToast("Scoreboard reset. A fresh start. How brave.");
   }
 
   function render() {
-    const level = currentLevel();
-    const rows = level.map.length;
-    const cols = level.map[0].length;
-    elements.board.style.setProperty("--cols", cols);
-    elements.board.style.setProperty("--rows", rows);
-    elements.board.setAttribute("aria-rowcount", String(rows));
-    elements.board.setAttribute("aria-colcount", String(cols));
-    elements.board.replaceChildren();
-
-    const echoAt = new Map();
-    state.echoes.forEach((echo, index) => {
-      const key = positionKey(echoPosition(echo));
-      const list = echoAt.get(key) || [];
-      list.push(index);
-      echoAt.set(key, list);
+    elements.cells.forEach((cell, index) => {
+      const mark = state.board[index];
+      cell.replaceChildren();
+      cell.disabled = state.gameOver || state.thinking || state.turn !== "human" || Boolean(mark);
+      cell.classList.toggle("is-last", state.lastMove === index && Boolean(mark));
+      cell.setAttribute("aria-label", `${CELL_NAMES[index]}, ${mark ? (mark === HUMAN ? "your X" : "house O") : "empty"}`);
+      if (mark) {
+        const token = document.createElement("span");
+        token.className = `cell-mark ${mark === HUMAN ? "x" : "o"}`;
+        token.textContent = mark === HUMAN ? "×" : "○";
+        token.setAttribute("aria-hidden", "true");
+        cell.append(token);
+      }
     });
-    const playerKey = positionKey(state.player);
-
-    level.map.forEach((row, y) => {
-      [...row].forEach((tile, x) => {
-        const position = { x, y };
-        const key = positionKey(position);
-        const cell = document.createElement("div");
-        cell.className = "tile";
-        cell.setAttribute("role", "gridcell");
-        cell.setAttribute("aria-label", tileLabel(tile, position, key, playerKey, echoAt));
-        if (tile === "#") cell.classList.add("wall");
-        else cell.classList.add("floor");
-        if (Object.hasOwn(level.gates, tile)) {
-          cell.classList.remove("floor");
-          cell.classList.add("door");
-          if (isGateOpen(tile)) cell.classList.add("open");
-        }
-        if (/^[A-C]$/.test(tile)) {
-          cell.classList.remove("floor");
-          cell.classList.add("plate");
-          if (entitiesOnPlate(tile)) cell.classList.add("occupied");
-          const label = document.createElement("span");
-          label.className = "plate-label";
-          label.textContent = tile;
-          cell.append(label);
-        }
-        if (tile === "X") {
-          cell.classList.remove("floor");
-          cell.classList.add("exit");
-          const ring = document.createElement("span");
-          ring.className = "exit-ring";
-          cell.append(ring);
-        }
-        const echoesHere = echoAt.get(key) || [];
-        const hasPlayer = key === playerKey;
-        if (echoesHere.length || hasPlayer) {
-          if (echoesHere.length > 1 || (echoesHere.length && hasPlayer)) cell.classList.add("avatar-stack");
-          echoesHere.slice(-1).forEach((echoIndex) => {
-            const avatar = document.createElement("span");
-            avatar.className = "avatar echo";
-            avatar.setAttribute("aria-hidden", "true");
-            cell.append(avatar);
-          });
-          if (hasPlayer) {
-            const avatar = document.createElement("span");
-            avatar.className = "avatar player";
-            avatar.setAttribute("aria-hidden", "true");
-            cell.append(avatar);
-          }
-          if (echoesHere.length > 1) {
-            const badge = document.createElement("span");
-            badge.className = "echo-badge";
-            badge.textContent = String(echoesHere.length);
-            cell.append(badge);
-          }
-        }
-        elements.board.append(cell);
-      });
-    });
-
-    elements.levelIndex.textContent = String(state.levelIndex + 1).padStart(2, "0");
-    elements.levelTitle.textContent = level.title;
-    elements.levelSubtitle.textContent = level.subtitle;
-    elements.chamberNumber.textContent = String(state.levelIndex + 1).padStart(2, "0");
-    elements.moveCount.textContent = `${String(state.draft.length - 1).padStart(2, "0")} STEPS`;
-    elements.runState.textContent = state.won ? "LOOP COMPLETE" : "LIVE LOOP";
-    elements.mission.textContent = level.mission;
-    elements.echoCount.textContent = String(state.echoes.length).padStart(2, "0");
-    elements.echoSlots.replaceChildren();
-    for (let index = 0; index < MAX_ECHOES; index += 1) {
-      const slot = document.createElement("span");
-      slot.className = `echo-slot${index < state.echoes.length ? " filled" : ""}`;
-      slot.setAttribute("aria-label", index < state.echoes.length ? `Echo ${index + 1} created` : `Echo slot ${index + 1} empty`);
-      slot.textContent = index < state.echoes.length ? "● · ·" : String(index + 1).padStart(2, "0");
-      if (index < state.echoes.length) slot.classList.add("slot-wave");
-      elements.echoSlots.append(slot);
-    }
-    elements.echoNote.textContent = state.echoes.length
-      ? `${state.echoes.length} echo${state.echoes.length === 1 ? "" : "es"} replaying your past path.`
-      : "Your first echo is waiting to be made.";
-    elements.rewind.disabled = state.draft.length < 3 || state.echoes.length >= MAX_ECHOES || state.won;
-    elements.undo.disabled = !state.undoStack.length || state.won;
-    elements.restart.disabled = state.draft.length === 1 && state.echoes.length === 0;
-    elements.soundIcon.textContent = state.sound ? "♫" : "♩";
-    $("#sound-button").setAttribute("aria-pressed", String(state.sound));
-    $("#sound-button").title = state.sound ? "Turn sound off" : "Turn sound on";
+    elements.playerScore.textContent = String(state.stats.player);
+    elements.drawScore.textContent = String(state.stats.draws);
+    elements.houseScore.textContent = String(state.stats.house);
+    elements.round.textContent = String(state.round).padStart(2, "0");
+    elements.undo.disabled = !state.undoState || state.gameOver || state.thinking;
+    elements.sound.textContent = state.soundOn ? "♫" : "♩";
+    elements.sound.setAttribute("aria-pressed", String(state.soundOn));
+    elements.sound.setAttribute("aria-label", state.soundOn ? "Turn sound off" : "Turn sound on");
+    elements.scoreCaption.textContent = captionForScore();
   }
 
-  function tileLabel(tile, position, key, playerKey, echoAt) {
-    const labels = { "#": "wall", ".": "floor", "@": "starting tile", X: "exit", D: "door", E: "door" };
-    let label = labels[tile] || (tile >= "A" && tile <= "C" ? `switch ${tile}` : "floor");
-    if (tile === "D" || tile === "E") label = isGateOpen(tile) ? "open door" : "closed door";
-    if (echoAt.has(key)) label += `, echo${echoAt.get(key).length > 1 ? `es ${echoAt.get(key).length}` : ""}`;
-    if (key === playerKey) label += ", you";
-    return `${label}, row ${position.y + 1}, column ${position.x + 1}`;
+  function captionForScore() {
+    if (state.stats.player > 0) return "The scoreboard has raised several questions.";
+    if (state.stats.draws > 0) return "A draw. The house will allow it.";
+    if (state.stats.house > 0) return "The house is feeling quietly confident.";
+    return "A clean slate. For you, mostly.";
   }
 
-  function openDialog({ eyebrow, title, content, actions = [] }) {
-    elements.dialogEyebrow.textContent = eyebrow;
-    elements.dialogTitle.textContent = title;
-    elements.dialogContent.innerHTML = content;
-    elements.dialogActions.replaceChildren();
-    actions.forEach(({ label, action, primary }) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `dialog-action${primary ? " primary" : ""}`;
-      button.textContent = label;
-      button.addEventListener("click", () => {
-        elements.dialog.close();
-        action();
-      }, { once: true });
-      elements.dialogActions.append(button);
-    });
-    elements.dialog.showModal();
+  function setStatus(message, mood) {
+    elements.status.textContent = message;
+    elements.statusBar.dataset.mood = mood;
   }
 
-  function showLevels() {
-    const entries = LEVELS.map((level, index) => {
-      const locked = index > state.unlocked;
-      const best = state.best[index] ? ` · BEST ${state.best[index]}` : "";
-      return `<li><strong>${String(index + 1).padStart(2, "0")} — ${escapeHtml(level.title)}</strong>${locked ? " <span>(locked)</span>" : `${best} <span>· ${escapeHtml(level.subtitle)}</span>`}</li>`;
-    }).join("");
-    openDialog({
-      eyebrow: "CHAMBER SELECT",
-      title: "Choose your loop.",
-      content: `<p>Clear a chamber to unlock the next one. Your best step count stays on this device.</p><ul>${entries}</ul>`,
-      actions: LEVELS.map((level, index) => ({
-        label: index <= state.unlocked ? `${String(index + 1).padStart(2, "0")} · ${level.title.toUpperCase()}` : `${String(index + 1).padStart(2, "0")} · LOCKED`,
-        action: () => setLevel(index),
-        primary: index === state.levelIndex,
-      })).filter((_, index) => index <= state.unlocked),
-    });
-  }
-
-  function showHelp() {
-    openDialog({
-      eyebrow: "FIELD NOTES",
-      title: "How to play",
-      content: `<p>Every move advances time for you and every echo. Rewind turns your path into a ghost that repeats those same moves on your next loop.</p>
-        <ul>
-          <li><strong>Move:</strong> WASD or arrow keys. On phones, use the on-screen arrows.</li>
-          <li><strong>Wait:</strong> Space (or the center dot) spends one turn without moving.</li>
-          <li><strong>Rewind:</strong> R (or the mint button) resets you to the start and creates an echo from your path.</li>
-          <li><strong>Switches:</strong> An echo or you can hold a switch. Doors stay open while its matching switch is occupied.</li>
-          <li><strong>Undo:</strong> Z or the undo button takes back your last step. Restart clears the chamber's echoes.</li>
-        </ul>
-        <p>Echoes freeze on the final tile in their path. You can make up to three in a chamber.</p>`,
-      actions: [{ label: "GOT IT", action: () => {}, primary: true }],
-    });
-  }
-
-  function escapeHtml(value) {
-    return value.replace(/[&<>"']/g, (character) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    })[character]);
+  function setQuip(options) {
+    elements.quip.textContent = options[Math.floor(Math.random() * options.length)];
   }
 
   function showToast(message) {
     elements.toast.textContent = message;
     elements.toast.classList.add("visible");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => elements.toast.classList.remove("visible"), 2100);
+    toastTimer = setTimeout(() => elements.toast.classList.remove("visible"), 1900);
   }
 
-  function playTone(frequency, duration, type = "sine", volume = 0.025) {
-    if (!state.sound) return;
+  function playTone(frequency, duration, type, volume) {
+    if (!state.soundOn) return;
     try {
       audioContext ||= new AudioContext();
       if (audioContext.state === "suspended") audioContext.resume();
@@ -488,54 +304,37 @@
       oscillator.start();
       oscillator.stop(audioContext.currentTime + duration);
     } catch {
-      showToast("Sound is unavailable in this browser.");
+      showToast("Audio is unavailable in this browser.");
     }
   }
 
   function playWinSound() {
-    playTone(520, 0.22, "triangle", 0.04);
-    setTimeout(() => playTone(780, 0.32, "triangle", 0.035), 100);
+    playTone(580, 0.14, "sine", 0.035);
+    setTimeout(() => playTone(740, 0.2, "sine", 0.025), 100);
   }
 
-  document.addEventListener("keydown", (event) => {
-    if (elements.dialog.open) {
-      if (event.key === "Escape") elements.dialog.close();
-      return;
-    }
-    const key = event.key.toLowerCase();
-    const movement = {
-      arrowup: "up", w: "up",
-      arrowdown: "down", s: "down",
-      arrowleft: "left", a: "left",
-      arrowright: "right", d: "right",
-      " ": "wait",
-    };
-    if (movement[key]) {
-      event.preventDefault();
-      takeTurn(movement[key]);
-    } else if (key === "r") {
-      rewind();
-    } else if (key === "z" || (key === "backspace" && event.ctrlKey)) {
-      event.preventDefault();
-      undo();
-    }
-  });
+  function playLoseSound() {
+    playTone(280, 0.16, "triangle", 0.035);
+    setTimeout(() => playTone(190, 0.2, "triangle", 0.025), 110);
+  }
 
-  document.querySelectorAll("[data-move]").forEach((button) => {
-    button.addEventListener("click", () => takeTurn(button.dataset.move));
+  elements.cells.forEach((cell) => {
+    cell.addEventListener("click", () => makeHumanMove(Number(cell.dataset.cell)));
   });
-  elements.rewind.addEventListener("click", rewind);
-  elements.undo.addEventListener("click", undo);
-  elements.restart.addEventListener("click", restart);
-  $("#levels-button").addEventListener("click", showLevels);
-  $("#help-button").addEventListener("click", showHelp);
-  $("#dialog-close").addEventListener("click", () => elements.dialog.close());
-  $("#sound-button").addEventListener("click", () => {
-    state.sound = !state.sound;
-    save();
+  elements.newGame.addEventListener("click", startRound);
+  elements.undo.addEventListener("click", undoMove);
+  elements.resetStats.addEventListener("click", resetScoreboard);
+  elements.help.addEventListener("click", () => elements.dialog.showModal());
+  elements.closeDialog.addEventListener("click", () => elements.dialog.close());
+  elements.okDialog.addEventListener("click", () => elements.dialog.close());
+  elements.sound.addEventListener("click", () => {
+    state.soundOn = !state.soundOn;
     render();
-    if (state.sound) playTone(620, 0.08, "sine", 0.025);
+    if (state.soundOn) playTone(620, 0.08, "sine", 0.03);
+  });
+  elements.dialog.addEventListener("click", (event) => {
+    if (event.target === elements.dialog) elements.dialog.close();
   });
 
-  setLevel(0);
+  startRound();
 })();

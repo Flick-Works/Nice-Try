@@ -1,31 +1,31 @@
-# Echo Shift
+# Nice Try
 
-A small, local-first time-loop puzzle game made with plain HTML, CSS, and JavaScript. No build step, backend, account, API key, or external game engine is needed.
+A tiny tic-tac-toe prank game for the browser. The House moves first and uses minimax with alpha-beta pruning, so it never allows a player win; a draw is still possible with perfect play.
 
-## Play locally
+## Play
 
-Open `index.html` in a modern browser, or serve this folder:
+Open `index.html` in a modern browser or serve the folder:
 
 ```shell
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`.
+Then visit `http://localhost:8000`.
 
 ## Publish on GitHub Pages
 
-Push these files to a GitHub repository. In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save. The game uses relative asset paths and works at a GitHub Pages project URL.
+In the repository, open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then save. All asset paths are relative, so it works from a project Pages URL.
 
-## Controls
+## Test
 
-- **Move:** WASD or arrow keys; on mobile, use the directional controls.
-- **Wait:** Space or the center dot.
-- **Rewind and create an echo:** R or the mint button.
-- **Undo:** Z or the undo button.
-- **Restart the chamber:** button in the side panel.
+Requires Node.js (no dependency installation):
 
-Each echo replays a recorded path and stays on its last tile. Keep echoes on switches to hold their matching doors open while your current loop moves elsewhere. Up to three echoes can be created per chamber.
+```shell
+node --test
+```
+
+The test explores every possible human response after the House's opening move and asserts that none can win.
 
 ## Privacy
 
-The game makes no network requests and uses no third-party libraries. Best scores, unlocked chambers, and the optional sound setting are stored in this browser's `localStorage`. Clearing site data clears that progress.
+There is no backend, account, API key, external library, or network request. Scores are stored only in this browser's `localStorage`; reset them in-game or clear the site's browser data.
