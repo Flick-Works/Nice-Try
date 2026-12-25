@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#11100f" />
+    <meta name="theme-color" content="#f4f0e7" />
     <meta name="description" content="A tiny tic-tac-toe prank. The house plays perfectly. Good luck." />
     <title>Nice Try — Unbeatable Tic-Tac-Toe</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2311100f'/%3E%3Cpath d='M18 18l28 28M46 18L18 46' stroke='%23ff8e69' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='8' fill='none' stroke='%23a6e3a1' stroke-width='5'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f4f0e7'/%3E%3Cpath d='M18 18l28 28M46 18L18 46' stroke='%23b85f43' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='8' fill='none' stroke='%2351764e' stroke-width='5'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./style.css" />
     <script src="./game-core.js" defer></script>
     <script src="./game.js" defer></script>
@@ -16,41 +16,41 @@
       <header class="topbar">
         <a class="brand" href="./" aria-label="Nice Try home">
           <span class="brand-icon" aria-hidden="true"><i></i><b></b></span>
-          <span class="brand-name">NICE TRY<span>ARCADE NO. 001</span></span>
+          <span class="brand-name">Nice Try<span>The unfair arcade</span></span>
         </a>
         <div class="top-actions">
-          <button class="text-button" id="how-button" type="button">HOW TO PLAY <span aria-hidden="true">↗</span></button>
+          <button class="text-button" id="how-button" type="button">How to play</button>
           <button class="sound-button" id="sound-button" type="button" aria-label="Turn sound on" title="Turn sound on">♫</button>
         </div>
       </header>
 
       <main>
         <section class="intro">
-          <p class="eyebrow"><span class="eyebrow-line"></span> A VERY FAIR LITTLE GAME</p>
-          <h1>Think you can<br /><span>beat the house?</span></h1>
-          <p class="intro-copy">A tiny game of tic-tac-toe. Pick your mark and who goes first.<br class="desktop-break" /> The house never makes a mistake. <em>What could go wrong?</em></p>
+          <p class="eyebrow"><span class="eyebrow-line"></span> A small, unfair game</p>
+          <h1>Think you can <span>beat the house?</span></h1>
+          <p class="intro-copy">Pick your mark and who goes first. The House plays perfectly. What could possibly go wrong?</p>
         </section>
 
         <section class="game-layout" aria-label="Tic-tac-toe game">
           <div class="game-card">
             <div class="game-setup">
               <div class="setup-group" role="group" aria-label="Choose your mark">
-                <span class="setup-group-label">YOUR MARK</span>
+                <span class="setup-group-label">Your mark</span>
                 <button class="mark-choice" type="button" data-player-mark="X" aria-pressed="true" aria-label="Play as X"><i class="legend-x" aria-hidden="true">×</i><span>X</span></button>
                 <button class="mark-choice" type="button" data-player-mark="O" aria-pressed="false" aria-label="Play as O"><i class="legend-o" aria-hidden="true">○</i><span>O</span></button>
               </div>
               <div class="setup-group" role="group" aria-label="Choose who moves first">
-                <span class="setup-group-label">FIRST MOVE</span>
-                <button class="mark-choice" type="button" data-first-player="human" aria-pressed="false" aria-label="You move first">YOU</button>
-                <button class="mark-choice" type="button" data-first-player="house" aria-pressed="true" aria-label="House moves first">HOUSE</button>
+                <span class="setup-group-label">First move</span>
+                <button class="mark-choice" type="button" data-first-player="human" aria-pressed="false" aria-label="You move first">You</button>
+                <button class="mark-choice" type="button" data-first-player="house" aria-pressed="true" aria-label="House moves first">House</button>
               </div>
             </div>
             <div class="game-card-top">
               <div class="opponent">
                 <div class="avatar" aria-hidden="true"><span id="house-mark">O</span><i></i></div>
-                <div><strong>The House</strong><small>PERFECTLY REASONABLE</small></div>
+                <div><strong>The House</strong><small>Perfectly reasonable</small></div>
               </div>
-              <div class="round-label">ROUND <span id="round-number">01</span></div>
+              <div class="round-label">Round <span id="round-number">01</span></div>
             </div>
 
             <div class="status-bar" id="status-bar" aria-live="polite">
@@ -70,84 +70,84 @@
                 <button class="cell" type="button" role="gridcell" data-cell="7" aria-label="Bottom center, empty"></button>
                 <button class="cell" type="button" role="gridcell" data-cell="8" aria-label="Bottom right, empty"></button>
               </div>
-              <span class="board-stamp" aria-hidden="true">HOUSE<br />RULES</span>
+              <span class="board-stamp" aria-hidden="true">House rules</span>
             </div>
 
             <div class="game-card-bottom">
-              <span><i class="legend-x" id="human-legend-mark">×</i> YOU</span>
-              <span><i class="legend-o" id="house-legend-mark">○</i> THE HOUSE</span>
-              <span class="tiny-note">NO TAKE-BACKS* <sup>*UNDO BUTTON IS RIGHT THERE</sup></span>
+              <span><i class="legend-x" id="human-legend-mark">×</i> You</span>
+              <span><i class="legend-o" id="house-legend-mark">○</i> The House</span>
+              <span class="tiny-note">Undo is right there.</span>
             </div>
           </div>
 
           <aside class="side-panel">
             <section class="score-card">
-              <div class="section-label"><span>THE SCOREBOARD</span><span class="score-spark">✳</span></div>
+              <div class="section-label">Score</div>
               <div class="scores">
-                <div class="score-item"><span class="score-number" id="player-score">0</span><span class="score-name">YOU</span></div>
+                <div class="score-item"><span class="score-number" id="player-score">0</span><span class="score-name">You</span></div>
                 <div class="score-divider"><span>:</span></div>
-                <div class="score-item score-draw"><span class="score-number" id="draw-score">0</span><span class="score-name">DRAWS</span></div>
+                <div class="score-item score-draw"><span class="score-number" id="draw-score">0</span><span class="score-name">Draws</span></div>
                 <div class="score-divider"><span>:</span></div>
-                <div class="score-item score-house"><span class="score-number" id="house-score">0</span><span class="score-name">HOUSE</span></div>
+                <div class="score-item score-house"><span class="score-number" id="house-score">0</span><span class="score-name">House</span></div>
               </div>
               <p class="score-caption" id="score-caption">The house is feeling quietly confident.</p>
             </section>
 
             <section class="quip-card">
-              <div class="quip-top"><span class="quip-icon">“</span><span class="section-label">A NOTE FROM THE HOUSE</span></div>
+              <div class="quip-top"><span class="section-label">A note from the House</span></div>
               <p id="quip-text">Center is a lovely spot. I do hope you have a plan.</p>
-              <span class="quip-signature">— THE HOUSE <i>✳</i></span>
+              <span class="quip-signature">— The House</span>
             </section>
 
             <div class="action-buttons">
               <button class="new-game-button" id="new-game-button" type="button">
-                <span>NEW ROUND</span><span class="new-game-arrow" aria-hidden="true">↗</span>
+                <span>New round</span><span class="new-game-arrow" aria-hidden="true">↗</span>
               </button>
               <button class="undo-button" id="undo-button" type="button" disabled>
-                <span aria-hidden="true">↶</span> UNDO LAST MOVE
+                <span aria-hidden="true">↶</span> Undo last move
               </button>
             </div>
 
-            <p class="fine-print"><span class="fine-print-star">✳</span> The House reserves the right to make <strong>minor board adjustments.</strong></p>
-            <button class="reset-button" id="reset-stats-button" type="button">RESET SCOREBOARD</button>
+            <p class="fine-print">The House reserves the right to make <strong>minor board adjustments.</strong></p>
+            <button class="reset-button" id="reset-stats-button" type="button">Reset scoreboard</button>
           </aside>
         </section>
       </main>
 
-      <footer class="footer"><span>NICE TRY ARCADE <i>✳</i> BUILT FOR THE FUN OF IT</span><span>NO ACCOUNT · NO BACKEND · NO CHANCE</span></footer>
+      <footer class="footer"><span>Nice Try Arcade · Built for the fun of it</span><span>No account. No backend. No chance.</span></footer>
     </div>
 
     <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title">
       <section class="result-card" id="result-card" data-result="house">
         <button class="result-close" id="result-close" type="button" aria-label="Close result">×</button>
-        <div class="result-emblem" aria-hidden="true"><span id="result-house-mark">O</span><i>✳</i></div>
+        <div class="result-emblem" aria-hidden="true"><span id="result-house-mark">O</span></div>
         <div class="loss-meme">
           <img src="./assets/cheeky-monkey.svg" alt="A smug cartoon monkey winking at the player" />
-          <p>THIS MONKEY ALWAYS LOSES.</p>
+          <p>This monkey always loses.</p>
         </div>
-        <p class="result-kicker" id="result-kicker">OFFICIAL HOUSE NOTICE</p>
-        <h2 id="result-title">YOU LOSE<span>!</span></h2>
+        <p class="result-kicker" id="result-kicker">Official House notice</p>
+        <h2 id="result-title">You lose<span>!</span></h2>
         <p class="result-copy" id="result-copy">The House saw that coming. It did start first, after all.</p>
         <blockquote class="result-quip" id="result-quip">“A flawless performance. I am told this is becoming a pattern.”</blockquote>
         <div class="result-scoreline">
-          <span>YOU <b id="result-player-score">0</b></span>
+          <span>You <b id="result-player-score">0</b></span>
           <i>·</i>
-          <span>DRAWS <b id="result-draw-score">0</b></span>
+          <span>Draws <b id="result-draw-score">0</b></span>
           <i>·</i>
-          <span>HOUSE <b id="result-house-score">0</b></span>
+          <span>House <b id="result-house-score">0</b></span>
         </div>
         <div class="result-actions">
-          <button class="result-rematch" id="result-rematch" type="button">RUN IT BACK <span aria-hidden="true">↗</span></button>
-          <button class="result-dismiss" id="result-dismiss" type="button">I NEED A MOMENT</button>
+          <button class="result-rematch" id="result-rematch" type="button">Run it back <span aria-hidden="true">↗</span></button>
+          <button class="result-dismiss" id="result-dismiss" type="button">I need a moment</button>
         </div>
-        <p class="result-footnote">THE HOUSE WILL BE HERE. IT HAS NOWHERE ELSE TO BE.</p>
+        <p class="result-footnote">The House will be here. It has nowhere else to be.</p>
       </section>
     </dialog>
 
     <dialog class="help-dialog" id="help-dialog">
       <div class="dialog-inner">
         <button class="dialog-close" id="close-dialog" type="button" aria-label="Close">×</button>
-        <p class="eyebrow"><span class="eyebrow-line"></span> THE RULES (MOSTLY)</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span> The rules (mostly)</p>
         <h2>How to play<br /><span>and almost win.</span></h2>
         <p>Pick an empty square to place your <strong id="help-human-mark" class="text-x">×</strong>. Choose your mark and who takes the first move above. The House claims center whenever it starts.</p>
         <ul>
@@ -158,7 +158,7 @@
           <li>If the full board would be a draw, one of your marks may be reviewed into the House's mark.</li>
           <li>Undo is real. Your dignity is between you and the scoreboard.</li>
         </ul>
-        <button class="dialog-ok" id="dialog-ok" type="button">GOT IT, I CAN TAKE IT</button>
+        <button class="dialog-ok" id="dialog-ok" type="button">Got it, I can take it</button>
       </div>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

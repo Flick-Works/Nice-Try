@@ -289,20 +289,20 @@
   function showResult(result) {
     const messages = {
       house: {
-        kicker: "OFFICIAL HOUSE NOTICE",
-        title: "YOU LOSE",
+        kicker: "Official House notice",
+        title: "You lose",
         copy: "The monkey saw that coming. You still clicked those squares.",
         className: "house",
       },
       draw: {
-        kicker: "A GENEROUS RULING",
-        title: "IT'S A DRAW",
+        kicker: "A generous ruling",
+        title: "It's a draw",
         copy: "You survived. The House is calling this a courtesy.",
         className: "draw",
       },
       player: {
-        kicker: "UNEXPECTED DEVELOPMENT",
-        title: "YOU WON",
+        kicker: "Unexpected development",
+        title: "You won",
         copy: "The House would like to remind you that this was supposed to be impossible.",
         className: "player",
       },
