@@ -531,9 +531,34 @@
   }
 
   function playLoseSound() {
-    playTone(520, 0.08, "triangle", 0.025);
-    setTimeout(() => playTone(340, 0.12, "triangle", 0.03), 90);
-    setTimeout(() => playTone(150, 0.3, "sine", 0.035), 220);
+    if (!state.soundOn) return;
+    try {
+      audioContext ||= new AudioContext();
+      if (audioContext.state === "suspended") audioContext.resume();
+      const now = audioContext.currentTime;
+      const notes = [
+        { start: 0.0, freq: 293.66, endFreq: 277.18, dur: 0.28 }, // D4 -> C#4
+        { start: 0.3, freq: 277.18, endFreq: 261.63, dur: 0.28 }, // C#4 -> C4
+        { start: 0.6, freq: 261.63, endFreq: 246.94, dur: 0.28 }, // C4 -> B3
+        { start: 0.9, freq: 246.94, endFreq: 220.0, dur: 0.72 },  // B3 -> A3 (wah-waaaah)
+      ];
+      notes.forEach(({ start, freq, endFreq, dur }) => {
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now + start);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + start + dur);
+        gain.gain.setValueAtTime(0.001, now + start);
+        gain.gain.linearRampToValueAtTime(0.08, now + start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.02);
+      });
+    } catch {
+      showToast("Audio is unavailable in this browser.");
+    }
   }
 
   function playCorrectionSound() {
