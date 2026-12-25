@@ -1,6 +1,6 @@
 # Nice Try
 
-A tiny tic-tac-toe prank game for the browser. The House moves first and uses minimax with alpha-beta pruning, so it never allows a player win; a draw is still possible with perfect play.
+A tiny tic-tac-toe ragebait game for the browser. The House moves first and uses minimax with alpha-beta pruning. If an X creates a winning threat, the House smoothly “reviews” that square; if the final board would be a draw, it converts a square to finish a winning line. The House always wins.
 When a round ends, a full-screen result card delivers the House's verdict and a needling rematch button.
 
 ## Play
@@ -25,7 +25,7 @@ Requires Node.js (no dependency installation):
 node --test
 ```
 
-The test explores every possible human response after the House's opening move and asserts that none can win.
+The tests exhaustively explore human responses, verify that no player win is possible, and confirm every reachable draw can be overruled into a House win.
 
 ## Privacy
 

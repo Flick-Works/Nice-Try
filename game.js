@@ -27,6 +27,11 @@
       "The board and I had a quick chat.",
       "A very normal move. Nothing to see here.",
     ],
+    correction: [
+      "The House has requested a tiny recount.",
+      "One square is being reviewed for technical reasons.",
+      "The board has been advised to reconsider.",
+    ],
     draw: [
       "A draw? We'll call that a generous ruling.",
       "You have earned a respectful stalemate. Barely.",
@@ -86,6 +91,8 @@
     timeoutId: null,
     turnToken: 0,
     lastMove: null,
+    correctionIndex: null,
+    correctionMode: null,
   };
   let audioContext;
   let toastTimer;
@@ -95,7 +102,7 @@
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       return {
         player: safeCount(saved.player),
-        draws: safeCount(saved.draws),
+        draws: 0,
         house: safeCount(saved.house),
         rounds: safeCount(saved.rounds),
       };
@@ -123,6 +130,8 @@
     state.board = Array(9).fill(null);
     state.undoState = null;
     state.lastMove = 4;
+    state.correctionIndex = null;
+    state.correctionMode = null;
     state.board[4] = HOUSE;
     state.turn = "human";
     state.thinking = false;
@@ -147,29 +156,65 @@
     if (finishIfOver()) return;
     state.turn = "house";
     state.thinking = true;
+    const token = state.turnToken;
+    const threatenedMove = window.NiceTryGame.findThreatenedHumanMove(state.board, index);
+    if (threatenedMove !== null) {
+      state.correctionIndex = threatenedMove;
+      state.correctionMode = "pending";
+      setStatus("The House is checking one tiny detail…", "thinking");
+      setQuip(QUIPS.correction);
+      render();
+      animateHouseCorrection(threatenedMove, token, () => takeHouseTurn(token));
+      return;
+    }
+
     setStatus("The house is considering your very interesting move…", "thinking");
     setQuip(QUIPS.player);
     render();
+    state.timeoutId = setTimeout(() => {
+      takeHouseTurn(token);
+    }, 330);
+  }
 
-    const token = state.turnToken;
+  function takeHouseTurn(token) {
+    if (token !== state.turnToken || state.gameOver) return;
+    const move = window.NiceTryGame.chooseMove(state.board);
+    if (move === null) {
+      if (!finishIfOver()) {
+        console.error("The House had no legal move before the round ended.");
+        showToast("The House is recalculating. Start a new round.");
+      }
+      return;
+    }
+
+    state.board[move] = HOUSE;
+    state.lastMove = move;
+    playTone(220, 0.09, "triangle", 0.028);
+    if (finishIfOver()) return;
+
+    state.turn = "human";
+    state.thinking = false;
+    setStatus("Your turn. The board remains extremely confident.", "ready");
+    setQuip(QUIPS.house);
+    render();
+  }
+
+  function animateHouseCorrection(index, token, after) {
     state.timeoutId = setTimeout(() => {
       if (token !== state.turnToken || state.gameOver) return;
-      const move = window.NiceTryGame.chooseMove(state.board);
-      if (move === null) {
-        finishRound("draw");
-        return;
-      }
-      state.board[move] = HOUSE;
-      state.lastMove = move;
-      state.turn = "human";
-      state.thinking = false;
-      playTone(220, 0.09, "triangle", 0.028);
-      if (!finishIfOver()) {
-        setStatus("Your turn. The board remains extremely confident.", "ready");
-        setQuip(QUIPS.house);
-      }
+      state.board[index] = HOUSE;
+      state.lastMove = index;
+      state.correctionMode = "revealed";
+      playTone(245, 0.12, "triangle", 0.025);
       render();
-    }, 330);
+      state.timeoutId = setTimeout(() => {
+        if (token !== state.turnToken || state.gameOver) return;
+        state.correctionIndex = null;
+        state.correctionMode = null;
+        if (finishIfOver()) return;
+        after();
+      }, 280);
+    }, 360);
   }
 
   function finishIfOver() {
@@ -183,7 +228,20 @@
       return true;
     }
     if (state.board.every(Boolean)) {
-      finishRound("draw");
+      const correction = window.NiceTryGame.findWinningHouseSwap(state.board);
+      if (correction === null) {
+        console.error("The House could not find a winning correction for this full board.");
+        finishRound("draw");
+        return true;
+      }
+      state.turn = "house";
+      state.thinking = true;
+      state.correctionIndex = correction;
+      state.correctionMode = "pending";
+      setStatus("The House is reviewing the final ruling…", "thinking");
+      setQuip(QUIPS.correction);
+      render();
+      animateHouseCorrection(correction, state.turnToken, () => {});
       return true;
     }
     return false;
@@ -297,10 +355,12 @@
       cell.replaceChildren();
       cell.disabled = state.gameOver || state.thinking || state.turn !== "human" || Boolean(mark);
       cell.classList.toggle("is-last", state.lastMove === index && Boolean(mark));
+      cell.classList.toggle("house-correction", state.correctionIndex === index);
       cell.setAttribute("aria-label", `${CELL_NAMES[index]}, ${mark ? (mark === HUMAN ? "your X" : "house O") : "empty"}`);
       if (mark) {
         const token = document.createElement("span");
-        token.className = `cell-mark ${mark === HUMAN ? "x" : "o"}`;
+        const correctionClass = state.correctionIndex === index ? ` correction-${state.correctionMode}` : "";
+        token.className = `cell-mark ${mark === HUMAN ? "x" : "o"}${correctionClass}`;
         token.textContent = mark === HUMAN ? "×" : "○";
         token.setAttribute("aria-hidden", "true");
         cell.append(token);
@@ -319,7 +379,7 @@
 
   function captionForScore() {
     if (state.stats.player > 0) return "The scoreboard has raised several questions.";
-    if (state.stats.draws > 0) return "A draw. The house will allow it.";
+    if (state.stats.draws > 0) return "The House is reviewing earlier score entries.";
     if (state.stats.house > 0) return "The house is feeling quietly confident.";
     return "A clean slate. For you, mostly.";
   }

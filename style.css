@@ -81,9 +81,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--yellow); outlin
 .cell:hover:not(:disabled) { z-index: 1; border-color: #89634c; background: #28231e; transform: translateY(-1px); }
 .cell:disabled { cursor: default; }
 .cell.is-last { border-color: #8d5c44; box-shadow: inset 0 0 0 1px rgba(255,145,111,.08); }
+.cell.house-correction { border-color: rgba(255,145,111,.58); background: linear-gradient(145deg, #30251f, #241d19); box-shadow: inset 0 0 20px rgba(255,145,111,.09), 0 0 12px rgba(255,145,111,.08); }
 .cell-mark { display: block; font: 400 clamp(44px, 8vw, 73px)/1 var(--serif); animation: mark-in .22s cubic-bezier(.2,.8,.2,1) both; }
 .cell-mark.x { color: var(--orange); text-shadow: 0 5px 22px rgba(255,145,111,.2); }
 .cell-mark.o { color: var(--green); text-shadow: 0 5px 22px rgba(169,216,162,.15); }
+.cell-mark.x.correction-pending { animation: house-review .36s ease-in both; }
+.cell-mark.o.correction-revealed { animation: house-correction-in .28s cubic-bezier(.18,.85,.25,1.2) both; }
 .cell-mark.is-winning { animation: win-pop .7s ease-in-out infinite alternate; }
 .board-stamp { position: absolute; top: -11px; right: -11px; width: 45px; height: 45px; display: grid; place-content: center; border: 1px solid #76513c; border-radius: 50%; background: #28201b; color: #d4a47b; text-align: center; transform: rotate(12deg); font: 7px/1.2 var(--mono); letter-spacing: .06em; }
 .game-card-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; padding: 15px 3px 0; color: #9c9488; font: 8px var(--mono); letter-spacing: .08em; }
@@ -173,6 +176,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--yellow); outlin
 .toast { position: fixed; z-index: 5; left: 50%; bottom: 22px; max-width: calc(100% - 30px); padding: 10px 14px; border: 1px solid #524337; border-radius: 8px; background: #28221c; color: #eddfca; font-size: 11px; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: .2s ease; }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
 @keyframes mark-in { from { opacity: 0; transform: scale(.35) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes house-review { 0%, 24% { opacity: 1; transform: scale(1); } 44% { opacity: .8; transform: scale(.92) rotate(-4deg); } 72% { opacity: .58; transform: scale(.84) rotate(3deg); } 100% { opacity: .28; transform: scale(.78); } }
+@keyframes house-correction-in { from { opacity: .25; transform: scale(.75) rotate(12deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes win-pop { to { transform: scale(1.12); } }
 @keyframes pulse { to { opacity: .35; transform: scale(.7); } }
 
