@@ -105,6 +105,29 @@
       <footer class="footer"><span>NICE TRY ARCADE <i>✳</i> BUILT FOR THE FUN OF IT</span><span>NO ACCOUNT · NO BACKEND · NO CHANCE</span></footer>
     </div>
 
+    <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title">
+      <section class="result-card" id="result-card" data-result="house">
+        <button class="result-close" id="result-close" type="button" aria-label="Close result">×</button>
+        <div class="result-emblem" aria-hidden="true"><span>O</span><i>✳</i></div>
+        <p class="result-kicker" id="result-kicker">OFFICIAL HOUSE NOTICE</p>
+        <h2 id="result-title">YOU LOSE<span>!</span></h2>
+        <p class="result-copy" id="result-copy">The House saw that coming. It did start first, after all.</p>
+        <blockquote class="result-quip" id="result-quip">“A flawless performance. I am told this is becoming a pattern.”</blockquote>
+        <div class="result-scoreline">
+          <span>YOU <b id="result-player-score">0</b></span>
+          <i>·</i>
+          <span>DRAWS <b id="result-draw-score">0</b></span>
+          <i>·</i>
+          <span>HOUSE <b id="result-house-score">0</b></span>
+        </div>
+        <div class="result-actions">
+          <button class="result-rematch" id="result-rematch" type="button">RUN IT BACK <span aria-hidden="true">↗</span></button>
+          <button class="result-dismiss" id="result-dismiss" type="button">I NEED A MOMENT</button>
+        </div>
+        <p class="result-footnote">THE HOUSE WILL BE HERE. IT HAS NOWHERE ELSE TO BE.</p>
+      </section>
+    </dialog>
+
     <dialog class="help-dialog" id="help-dialog">
       <div class="dialog-inner">
         <button class="dialog-close" id="close-dialog" type="button" aria-label="Close">×</button>

@@ -1,6 +1,7 @@
 # Nice Try
 
 A tiny tic-tac-toe prank game for the browser. The House moves first and uses minimax with alpha-beta pruning, so it never allows a player win; a draw is still possible with perfect play.
+When a round ends, a full-screen result card delivers the House's verdict and a needling rematch button.
 
 ## Play
 

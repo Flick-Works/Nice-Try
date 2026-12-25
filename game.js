@@ -59,6 +59,18 @@
     dialog: document.querySelector("#help-dialog"),
     closeDialog: document.querySelector("#close-dialog"),
     okDialog: document.querySelector("#dialog-ok"),
+    resultDialog: document.querySelector("#result-dialog"),
+    resultCard: document.querySelector("#result-card"),
+    resultKicker: document.querySelector("#result-kicker"),
+    resultTitle: document.querySelector("#result-title"),
+    resultCopy: document.querySelector("#result-copy"),
+    resultQuip: document.querySelector("#result-quip"),
+    resultPlayerScore: document.querySelector("#result-player-score"),
+    resultDrawScore: document.querySelector("#result-draw-score"),
+    resultHouseScore: document.querySelector("#result-house-score"),
+    resultClose: document.querySelector("#result-close"),
+    resultDismiss: document.querySelector("#result-dismiss"),
+    resultRematch: document.querySelector("#result-rematch"),
     toast: document.querySelector("#toast"),
   };
 
@@ -106,6 +118,7 @@
 
   function startRound() {
     clearTimeout(state.timeoutId);
+    if (elements.resultDialog.open) elements.resultDialog.close();
     state.turnToken += 1;
     state.board = Array(9).fill(null);
     state.undoState = null;
@@ -201,6 +214,45 @@
     }
     saveStats();
     render();
+    showResult(result);
+  }
+
+  function showResult(result) {
+    const messages = {
+      house: {
+        kicker: "OFFICIAL HOUSE NOTICE",
+        title: "YOU LOSE",
+        copy: "The House saw that coming. It did start first, after all.",
+        className: "house",
+      },
+      draw: {
+        kicker: "A GENEROUS RULING",
+        title: "IT'S A DRAW",
+        copy: "You survived. The House is calling this a courtesy.",
+        className: "draw",
+      },
+      player: {
+        kicker: "UNEXPECTED DEVELOPMENT",
+        title: "YOU WON",
+        copy: "The House would like to remind you that this was supposed to be impossible.",
+        className: "player",
+      },
+    };
+    const message = messages[result];
+    elements.resultCard.dataset.result = message.className;
+    elements.resultKicker.textContent = message.kicker;
+    elements.resultTitle.replaceChildren(document.createTextNode(message.title));
+    if (result !== "draw") {
+      const punctuation = document.createElement("span");
+      punctuation.textContent = "!";
+      elements.resultTitle.append(punctuation);
+    }
+    elements.resultCopy.textContent = message.copy;
+    elements.resultQuip.textContent = `“${elements.quip.textContent}”`;
+    elements.resultPlayerScore.textContent = String(state.stats.player);
+    elements.resultDrawScore.textContent = String(state.stats.draws);
+    elements.resultHouseScore.textContent = String(state.stats.house);
+    elements.resultDialog.showModal();
   }
 
   function winningLine(mark) {
@@ -327,6 +379,12 @@
   elements.help.addEventListener("click", () => elements.dialog.showModal());
   elements.closeDialog.addEventListener("click", () => elements.dialog.close());
   elements.okDialog.addEventListener("click", () => elements.dialog.close());
+  elements.resultClose.addEventListener("click", () => elements.resultDialog.close());
+  elements.resultDismiss.addEventListener("click", () => elements.resultDialog.close());
+  elements.resultRematch.addEventListener("click", startRound);
+  elements.resultDialog.addEventListener("click", (event) => {
+    if (event.target === elements.resultDialog) elements.resultDialog.close();
+  });
   elements.sound.addEventListener("click", () => {
     state.soundOn = !state.soundOn;
     render();
