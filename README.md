@@ -29,7 +29,7 @@ The tests exhaustively explore human responses, verify that no player win is pos
 
 ## Credits
 
-Made by **Flick** · [GitHub](https://github.com/Flick-Works/Echo-Shift)
+Made by **Flick** · [GitHub](https://github.com/Flick-Works/Nice-Try)
 
 ## License
 
