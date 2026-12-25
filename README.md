@@ -27,6 +27,14 @@ node --test
 
 The tests exhaustively explore human responses, verify that no player win is possible, and confirm every reachable draw can be overruled into a House win.
 
+## Credits
+
+Made by **Flick** · [GitHub](https://github.com/Flick-Works/Echo-Shift)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
 ## Privacy
 
 There is no backend, account, API key, external library, or network request. The loss screen uses an original in-repo SVG illustration and a synthesized Web Audio sting; no third-party media is fetched. Scores are stored only in this browser's `localStorage`; reset them in-game or clear the site's browser data.
